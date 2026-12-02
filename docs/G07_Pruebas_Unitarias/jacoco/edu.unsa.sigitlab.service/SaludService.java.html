@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SaludService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.service</a> &gt; <span class="el_source">SaludService.java</span></div><h1>SaludService.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.service;
+
+import edu.unsa.sigitlab.model.*;
+import edu.unsa.sigitlab.repository.EquipoRepository;
+import edu.unsa.sigitlab.repository.IncidenciaRepository;
+import edu.unsa.sigitlab.repository.LaboratorioRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.*;
+import java.time.format.TextStyle;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * SC-04 / RF-10: Motor determinista de calculo de Salud Operativa (0-100) por equipo y laboratorio,
+ * evolucion mensual (delta vs mes anterior) y serie historica sin dependencias externas.
+ */
+@Service
+public class SaludService {
+
+    public static final String VERSION_FORMULA = &quot;v1.0&quot;;
+    public static final int PENALIDAD_ALTA = 20;
+    public static final int PENALIDAD_MEDIA = 10;
+    public static final int PENALIDAD_BAJA = 5;
+    public static final int PENALIDAD_ABIERTA = 10;
+    public static final int PENALIDAD_RECAIDA = 15;
+    public static final int UMBRAL_DETERIORO_LAB = -15;
+    public static final long HORAS_RECAIDA = 48L;
+
+    private final EquipoRepository equipoRepository;
+    private final LaboratorioRepository laboratorioRepository;
+    private final IncidenciaRepository incidenciaRepository;
+    private final Clock clock;
+
+    @Autowired
+    public SaludService(EquipoRepository equipoRepository,
+                        LaboratorioRepository laboratorioRepository,
+                        IncidenciaRepository incidenciaRepository) {
+<span class="fc" id="L41">        this(equipoRepository, laboratorioRepository, incidenciaRepository, Clock.systemDefaultZone());</span>
+<span class="fc" id="L42">    }</span>
+
+    public SaludService(EquipoRepository equipoRepository,
+                        LaboratorioRepository laboratorioRepository,
+                        IncidenciaRepository incidenciaRepository,
+<span class="fc" id="L47">                        Clock clock) {</span>
+<span class="fc" id="L48">        this.equipoRepository = equipoRepository;</span>
+<span class="fc" id="L49">        this.laboratorioRepository = laboratorioRepository;</span>
+<span class="fc" id="L50">        this.incidenciaRepository = incidenciaRepository;</span>
+<span class="fc" id="L51">        this.clock = clock;</span>
+<span class="fc" id="L52">    }</span>
+
+    public YearMonth mesActual() {
+<span class="fc" id="L55">        return YearMonth.now(clock);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;SaludLaboratorioDTO&gt; generarPanelSaludMensual(YearMonth mes) {
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        YearMonth mesObjetivo = mes != null ? mes : mesActual();</span>
+<span class="fc" id="L61">        YearMonth mesAnterior = mesObjetivo.minusMonths(1);</span>
+
+<span class="fc" id="L63">        LocalDateTime inicioConsulta = mesAnterior.atDay(1).atStartOfDay();</span>
+<span class="fc" id="L64">        LocalDateTime finConsulta = mesObjetivo.atEndOfMonth().atTime(LocalTime.MAX);</span>
+
+<span class="fc" id="L66">        List&lt;Laboratorio&gt; laboratorios = laboratorioRepository.findAll();</span>
+<span class="fc" id="L67">        List&lt;Equipo&gt; equipos = equipoRepository.findAllByOrderByLaboratorioCodigoAscCodigoAsc();</span>
+<span class="fc" id="L68">        List&lt;Incidencia&gt; incidenciasRango = incidenciaRepository.findByFechaRegistroBetweenWithEquipo(</span>
+                inicioConsulta, finConsulta);
+
+<span class="fc" id="L71">        Map&lt;Long, List&lt;Incidencia&gt;&gt; incMesActualPorEquipo = agruparPorEquipoEnMes(incidenciasRango, mesObjetivo);</span>
+<span class="fc" id="L72">        Map&lt;Long, List&lt;Incidencia&gt;&gt; incMesAnteriorPorEquipo = agruparPorEquipoEnMes(incidenciasRango, mesAnterior);</span>
+
+<span class="fc" id="L74">        Map&lt;Long, List&lt;Equipo&gt;&gt; equiposPorLab = equipos.stream()</span>
+<span class="fc" id="L75">                .collect(Collectors.groupingBy(e -&gt; e.getLaboratorio().getId(), LinkedHashMap::new, Collectors.toList()));</span>
+
+<span class="fc" id="L77">        List&lt;SaludLaboratorioDTO&gt; resultado = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L78" title="All 2 branches covered.">        for (Laboratorio lab : laboratorios) {</span>
+<span class="fc" id="L79">            List&lt;Equipo&gt; eqLab = equiposPorLab.getOrDefault(lab.getId(), List.of());</span>
+<span class="fc" id="L80">            List&lt;SaludEquipoDTO&gt; saludEquipos = new ArrayList&lt;&gt;();</span>
+
+<span class="fc" id="L82">            int saludables = 0;</span>
+<span class="fc" id="L83">            int observacion = 0;</span>
+<span class="fc" id="L84">            int criticos = 0;</span>
+<span class="fc" id="L85">            int sumaActual = 0;</span>
+<span class="fc" id="L86">            int sumaAnterior = 0;</span>
+<span class="fc" id="L87">            List&lt;Double&gt; mttrsLab = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L89" title="All 2 branches covered.">            for (Equipo eq : eqLab) {</span>
+<span class="fc" id="L90">                List&lt;Incidencia&gt; delMes = incMesActualPorEquipo.getOrDefault(eq.getId(), List.of());</span>
+<span class="fc" id="L91">                List&lt;Incidencia&gt; delAnterior = incMesAnteriorPorEquipo.getOrDefault(eq.getId(), List.of());</span>
+
+<span class="fc" id="L93">                CalculoEquipo evalActual = evaluarEquipo(delMes);</span>
+<span class="fc" id="L94">                CalculoEquipo evalAnterior = evaluarEquipo(delAnterior);</span>
+<span class="fc" id="L95">                int delta = evalActual.puntaje() - evalAnterior.puntaje();</span>
+<span class="fc" id="L96">                String clasif = clasificar(evalActual.puntaje());</span>
+
+<span class="fc bfc" id="L98" title="All 2 branches covered.">                if (&quot;SALUDABLE&quot;.equals(clasif)) saludables++;</span>
+<span class="pc bpc" id="L99" title="1 of 2 branches missed.">                else if (&quot;OBSERVACION&quot;.equals(clasif)) observacion++;</span>
+<span class="nc" id="L100">                else criticos++;</span>
+
+<span class="fc" id="L102">                sumaActual += evalActual.puntaje();</span>
+<span class="fc" id="L103">                sumaAnterior += evalAnterior.puntaje();</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">                if (evalActual.mttrHoras() != null) {</span>
+<span class="fc" id="L105">                    mttrsLab.add(evalActual.mttrHoras());</span>
+                }
+
+<span class="fc" id="L108">                saludEquipos.add(new SaludEquipoDTO(</span>
+<span class="fc" id="L109">                        eq.getId(),</span>
+<span class="fc" id="L110">                        eq.getCodigo(),</span>
+<span class="fc" id="L111">                        eq.getNombre(),</span>
+<span class="fc" id="L112">                        lab.getCodigo(),</span>
+<span class="fc" id="L113">                        evalActual.puntaje(),</span>
+<span class="fc" id="L114">                        evalAnterior.puntaje(),</span>
+                        delta,
+                        clasif,
+<span class="fc" id="L117">                        delMes.size(),</span>
+<span class="fc" id="L118">                        evalActual.abiertas(),</span>
+<span class="fc" id="L119">                        evalActual.recaidas(),</span>
+<span class="fc" id="L120">                        evalActual.mttrHoras(),</span>
+<span class="fc" id="L121">                        evalActual.desglose()</span>
+                ));
+<span class="fc" id="L123">            }</span>
+
+<span class="pc bpc" id="L125" title="1 of 2 branches missed.">            int promActual = eqLab.isEmpty() ? 100 : Math.round((float) sumaActual / eqLab.size());</span>
+<span class="pc bpc" id="L126" title="1 of 2 branches missed.">            int promAnterior = eqLab.isEmpty() ? 100 : Math.round((float) sumaAnterior / eqLab.size());</span>
+<span class="fc" id="L127">            int deltaLab = promActual - promAnterior;</span>
+<span class="fc bfc" id="L128" title="All 2 branches covered.">            Double mttrLab = mttrsLab.isEmpty() ? null</span>
+<span class="fc" id="L129">                    : redondear1Decimal(mttrsLab.stream().mapToDouble(Double::doubleValue).average().orElse(0.0));</span>
+
+<span class="fc" id="L131">            saludEquipos.sort(Comparator.comparingInt(SaludEquipoDTO::puntaje)</span>
+<span class="fc" id="L132">                    .thenComparing(SaludEquipoDTO::codigoEquipo));</span>
+
+<span class="fc" id="L134">            resultado.add(new SaludLaboratorioDTO(</span>
+<span class="fc" id="L135">                    lab.getCodigo(),</span>
+<span class="fc" id="L136">                    lab.getNombre(),</span>
+<span class="fc" id="L137">                    lab.getUbicacion(),</span>
+                    promActual,
+                    promAnterior,
+                    deltaLab,
+<span class="fc bfc" id="L141" title="All 2 branches covered.">                    clasificar(promActual),</span>
+                    deltaLab &lt;= UMBRAL_DETERIORO_LAB,
+                    saludables,
+                    observacion,
+                    criticos,
+                    mttrLab,
+                    saludEquipos
+            ));
+<span class="fc" id="L149">        }</span>
+
+<span class="fc" id="L151">        resultado.sort(Comparator.comparing(SaludLaboratorioDTO::codigoLaboratorio));</span>
+<span class="fc" id="L152">        return resultado;</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;TendenciaMensualDTO&gt; calcularTendenciaMensual(YearMonth hastaMes, int cantidadMeses) {
+<span class="fc" id="L157">        int totalMeses = Math.max(2, Math.min(12, cantidadMeses));</span>
+<span class="pc bpc" id="L158" title="1 of 2 branches missed.">        YearMonth fin = hastaMes != null ? hastaMes : mesActual();</span>
+<span class="fc" id="L159">        YearMonth inicio = fin.minusMonths(totalMeses - 1L);</span>
+
+<span class="fc" id="L161">        List&lt;Laboratorio&gt; labs = laboratorioRepository.findAll();</span>
+<span class="fc" id="L162">        List&lt;Equipo&gt; equipos = equipoRepository.findAllByOrderByLaboratorioCodigoAscCodigoAsc();</span>
+<span class="fc" id="L163">        List&lt;Incidencia&gt; incidencias = incidenciaRepository.findByFechaRegistroBetweenWithEquipo(</span>
+<span class="fc" id="L164">                inicio.atDay(1).atStartOfDay(),</span>
+<span class="fc" id="L165">                fin.atEndOfMonth().atTime(LocalTime.MAX)</span>
+        );
+
+<span class="fc" id="L168">        Map&lt;Long, List&lt;Equipo&gt;&gt; equiposPorLab = equipos.stream()</span>
+<span class="fc" id="L169">                .collect(Collectors.groupingBy(e -&gt; e.getLaboratorio().getId()));</span>
+
+<span class="fc" id="L171">        Locale esPe = new Locale(&quot;es&quot;, &quot;PE&quot;);</span>
+<span class="fc" id="L172">        List&lt;TendenciaMensualDTO&gt; serie = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (int i = 0; i &lt; totalMeses; i++) {</span>
+<span class="fc" id="L175">            YearMonth ym = inicio.plusMonths(i);</span>
+<span class="fc" id="L176">            Map&lt;Long, List&lt;Incidencia&gt;&gt; porEquipo = agruparPorEquipoEnMes(incidencias, ym);</span>
+<span class="fc" id="L177">            int totalIncMes = porEquipo.values().stream().mapToInt(List::size).sum();</span>
+
+<span class="fc" id="L179">            Map&lt;String, Integer&gt; saludPorLab = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L180">            int sumaGlobal = 0;</span>
+
+<span class="fc bfc" id="L182" title="All 2 branches covered.">            for (Laboratorio lab : labs) {</span>
+<span class="fc" id="L183">                List&lt;Equipo&gt; eqLab = equiposPorLab.getOrDefault(lab.getId(), List.of());</span>
+<span class="fc" id="L184">                int sumaLab = 0;</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">                for (Equipo eq : eqLab) {</span>
+<span class="fc" id="L186">                    int pts = evaluarEquipo(porEquipo.getOrDefault(eq.getId(), List.of())).puntaje();</span>
+<span class="fc" id="L187">                    sumaLab += pts;</span>
+<span class="fc" id="L188">                    sumaGlobal += pts;</span>
+<span class="fc" id="L189">                }</span>
+<span class="pc bpc" id="L190" title="1 of 2 branches missed.">                int promLab = eqLab.isEmpty() ? 100 : Math.round((float) sumaLab / eqLab.size());</span>
+<span class="fc" id="L191">                saludPorLab.put(lab.getCodigo(), promLab);</span>
+<span class="fc" id="L192">            }</span>
+
+<span class="pc bpc" id="L194" title="1 of 2 branches missed.">            int saludGlobal = equipos.isEmpty() ? 100 : Math.round((float) sumaGlobal / equipos.size());</span>
+<span class="fc" id="L195">            String mesNom = ym.getMonth().getDisplayName(TextStyle.SHORT, esPe).replace(&quot;.&quot;, &quot;&quot;);</span>
+<span class="fc" id="L196">            String etiqueta = mesNom.substring(0, 1).toUpperCase(esPe) + mesNom.substring(1) + &quot; &quot; + ym.getYear();</span>
+
+<span class="fc" id="L198">            serie.add(new TendenciaMensualDTO(ym.toString(), etiqueta, saludGlobal, saludPorLab, totalIncMes));</span>
+        }
+
+<span class="fc" id="L201">        return serie;</span>
+    }
+
+    /**
+     * Formula determinista v1.0:
+     * 100 - 20*ALTA - 10*MEDIA - 5*BAJA - 10*ABIERTAS - 15*RECAIDAS (&lt;48h), acotado [0, 100].
+     */
+    public CalculoEquipo evaluarEquipo(List&lt;Incidencia&gt; incidenciasEquipo) {
+<span class="pc bpc" id="L209" title="1 of 4 branches missed.">        if (incidenciasEquipo == null || incidenciasEquipo.isEmpty()) {</span>
+<span class="fc" id="L210">            return new CalculoEquipo(100, 0, 0, null, &quot;100 (sin incidencias en el mes)&quot;);</span>
+        }
+
+<span class="fc" id="L213">        int penPrioridad = 0;</span>
+<span class="fc" id="L214">        int abiertas = 0;</span>
+<span class="fc" id="L215">        List&lt;Double&gt; duracionesHoras = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L217" title="All 2 branches covered.">        for (Incidencia inc : incidenciasEquipo) {</span>
+<span class="fc bfc" id="L218" title="All 2 branches covered.">            if (inc.getPrioridad() == PrioridadIncidencia.ALTA) penPrioridad += PENALIDAD_ALTA;</span>
+<span class="fc bfc" id="L219" title="All 2 branches covered.">            else if (inc.getPrioridad() == PrioridadIncidencia.MEDIA) penPrioridad += PENALIDAD_MEDIA;</span>
+<span class="fc" id="L220">            else penPrioridad += PENALIDAD_BAJA;</span>
+
+<span class="fc bfc" id="L222" title="All 2 branches covered.">            if (inc.getEstado() != EstadoIncidencia.CERRADA) {</span>
+<span class="fc" id="L223">                abiertas++;</span>
+<span class="pc bpc" id="L224" title="2 of 4 branches missed.">            } else if (inc.getFechaRegistro() != null &amp;&amp; inc.getFechaCierre() != null) {</span>
+<span class="fc" id="L225">                long minutos = Math.max(0L, Duration.between(inc.getFechaRegistro(), inc.getFechaCierre()).toMinutes());</span>
+<span class="fc" id="L226">                duracionesHoras.add(minutos / 60.0);</span>
+            }
+<span class="fc" id="L228">        }</span>
+
+<span class="fc" id="L230">        int recaidas = contarRecaidas(incidenciasEquipo);</span>
+<span class="fc" id="L231">        int penAbiertas = abiertas * PENALIDAD_ABIERTA;</span>
+<span class="fc" id="L232">        int penRecaidas = recaidas * PENALIDAD_RECAIDA;</span>
+<span class="fc" id="L233">        int puntaje = Math.max(0, Math.min(100, 100 - penPrioridad - penAbiertas - penRecaidas));</span>
+
+<span class="fc bfc" id="L235" title="All 2 branches covered.">        Double mttr = duracionesHoras.isEmpty() ? null</span>
+<span class="fc" id="L236">                : redondear1Decimal(duracionesHoras.stream().mapToDouble(Double::doubleValue).average().orElse(0.0));</span>
+
+<span class="fc" id="L238">        StringBuilder sb = new StringBuilder(&quot;100&quot;);</span>
+<span class="pc bpc" id="L239" title="1 of 2 branches missed.">        if (penPrioridad &gt; 0) sb.append(&quot; - &quot;).append(penPrioridad).append(&quot; [prioridad]&quot;);</span>
+<span class="fc bfc" id="L240" title="All 2 branches covered.">        if (penAbiertas &gt; 0) sb.append(&quot; - &quot;).append(penAbiertas).append(&quot; [abiertas]&quot;);</span>
+<span class="fc bfc" id="L241" title="All 2 branches covered.">        if (penRecaidas &gt; 0) sb.append(&quot; - &quot;).append(penRecaidas).append(&quot; [recaidas]&quot;);</span>
+<span class="fc" id="L242">        sb.append(&quot; = &quot;).append(puntaje);</span>
+
+<span class="fc" id="L244">        return new CalculoEquipo(puntaje, abiertas, recaidas, mttr, sb.toString());</span>
+    }
+
+    public int contarRecaidas(List&lt;Incidencia&gt; incidenciasEquipo) {
+<span class="pc bpc" id="L248" title="1 of 4 branches missed.">        if (incidenciasEquipo == null || incidenciasEquipo.size() &lt; 2) {</span>
+<span class="fc" id="L249">            return 0;</span>
+        }
+<span class="fc" id="L251">        List&lt;Incidencia&gt; ordenadas = incidenciasEquipo.stream()</span>
+<span class="pc bpc" id="L252" title="1 of 2 branches missed.">                .filter(i -&gt; i.getFechaRegistro() != null)</span>
+<span class="fc" id="L253">                .sorted(Comparator.comparing(Incidencia::getFechaRegistro))</span>
+<span class="fc" id="L254">                .toList();</span>
+
+<span class="fc" id="L256">        int recaidas = 0;</span>
+<span class="fc" id="L257">        Map&lt;CategoriaIncidencia, LocalDateTime&gt; ultimoCierrePorCategoria = new EnumMap&lt;&gt;(CategoriaIncidencia.class);</span>
+
+<span class="fc bfc" id="L259" title="All 2 branches covered.">        for (Incidencia inc : ordenadas) {</span>
+<span class="fc" id="L260">            LocalDateTime cierrePrevio = ultimoCierrePorCategoria.get(inc.getCategoria());</span>
+<span class="pc bpc" id="L261" title="1 of 4 branches missed.">            if (cierrePrevio != null &amp;&amp; !inc.getFechaRegistro().isBefore(cierrePrevio)) {</span>
+<span class="fc" id="L262">                long horas = Duration.between(cierrePrevio, inc.getFechaRegistro()).toHours();</span>
+<span class="fc bfc" id="L263" title="All 2 branches covered.">                if (horas &lt;= HORAS_RECAIDA) {</span>
+<span class="fc" id="L264">                    recaidas++;</span>
+                }
+            }
+<span class="pc bpc" id="L267" title="1 of 4 branches missed.">            if (inc.getEstado() == EstadoIncidencia.CERRADA &amp;&amp; inc.getFechaCierre() != null) {</span>
+<span class="fc" id="L268">                ultimoCierrePorCategoria.put(inc.getCategoria(), inc.getFechaCierre());</span>
+            }
+<span class="fc" id="L270">        }</span>
+<span class="fc" id="L271">        return recaidas;</span>
+    }
+
+    public String clasificar(int puntaje) {
+<span class="fc bfc" id="L275" title="All 2 branches covered.">        if (puntaje &gt;= 85) return &quot;SALUDABLE&quot;;</span>
+<span class="fc bfc" id="L276" title="All 2 branches covered.">        if (puntaje &gt;= 60) return &quot;OBSERVACION&quot;;</span>
+<span class="fc" id="L277">        return &quot;CRITICO&quot;;</span>
+    }
+
+    private Map&lt;Long, List&lt;Incidencia&gt;&gt; agruparPorEquipoEnMes(List&lt;Incidencia&gt; incidencias, YearMonth ym) {
+<span class="fc" id="L281">        Map&lt;Long, List&lt;Incidencia&gt;&gt; mapa = new HashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L282" title="All 2 branches covered.">        for (Incidencia inc : incidencias) {</span>
+<span class="pc bpc" id="L283" title="1 of 4 branches missed.">            if (inc.getFechaRegistro() != null &amp;&amp; YearMonth.from(inc.getFechaRegistro()).equals(ym)) {</span>
+<span class="fc" id="L284">                mapa.computeIfAbsent(inc.getEquipo().getId(), k -&gt; new ArrayList&lt;&gt;()).add(inc);</span>
+            }
+<span class="fc" id="L286">        }</span>
+<span class="fc" id="L287">        return mapa;</span>
+    }
+
+    private double redondear1Decimal(double valor) {
+<span class="fc" id="L291">        return Math.round(valor * 10.0) / 10.0;</span>
+    }
+
+<span class="fc" id="L294">    public record CalculoEquipo(int puntaje, int abiertas, int recaidas, Double mttrHoras, String desglose) {</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ReporteController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.controller</a> &gt; <span class="el_source">ReporteController.java</span></div><h1>ReporteController.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.controller;
+
+import edu.unsa.sigitlab.service.AnomaliaService;
+import edu.unsa.sigitlab.service.RecurrenciaEquipoDTO;
+import edu.unsa.sigitlab.service.ReporteService;
+import edu.unsa.sigitlab.service.SaludLaboratorioDTO;
+import edu.unsa.sigitlab.service.SaludService;
+import edu.unsa.sigitlab.service.TendenciaMensualDTO;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeParseException;
+import java.util.List;
+
+/**
+ * RF-10 / RN-07 / SC-04: Reportes consolidados de recurrencia y dashboard de salud operativa mensual.
+ */
+@Controller
+@RequestMapping(&quot;/reportes&quot;)
+public class ReporteController {
+
+    private final ReporteService reporteService;
+    private final SaludService saludService;
+    private final AnomaliaService anomaliaService;
+
+    public ReporteController(ReporteService reporteService,
+                             SaludService saludService,
+<span class="fc" id="L34">                             AnomaliaService anomaliaService) {</span>
+<span class="fc" id="L35">        this.reporteService = reporteService;</span>
+<span class="fc" id="L36">        this.saludService = saludService;</span>
+<span class="fc" id="L37">        this.anomaliaService = anomaliaService;</span>
+<span class="fc" id="L38">    }</span>
+
+    @GetMapping(&quot;/recurrencia&quot;)
+    public String recurrencia(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate desde,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
+            Model model) {
+
+<span class="pc bpc" id="L46" title="1 of 2 branches missed.">        LocalDate fechaDesde = desde != null ? desde : LocalDate.now().minusDays(30);</span>
+<span class="pc bpc" id="L47" title="1 of 2 branches missed.">        LocalDate fechaHasta = hasta != null ? hasta : LocalDate.now();</span>
+
+<span class="fc" id="L49">        model.addAttribute(&quot;desde&quot;, fechaDesde);</span>
+<span class="fc" id="L50">        model.addAttribute(&quot;hasta&quot;, fechaHasta);</span>
+        try {
+<span class="fc" id="L52">            List&lt;RecurrenciaEquipoDTO&gt; filas = reporteService.generarReporteRecurrencia(fechaDesde, fechaHasta);</span>
+<span class="fc" id="L53">            long totalIncidencias = filas.stream().mapToLong(RecurrenciaEquipoDTO::totalIncidencias).sum();</span>
+<span class="fc" id="L54">            long totalAbiertas = filas.stream().mapToLong(RecurrenciaEquipoDTO::incidenciasAbiertas).sum();</span>
+<span class="fc" id="L55">            long maxPorEquipo = filas.stream().mapToLong(RecurrenciaEquipoDTO::totalIncidencias).max().orElse(1L);</span>
+
+<span class="fc" id="L57">            model.addAttribute(&quot;filas&quot;, filas);</span>
+<span class="fc" id="L58">            model.addAttribute(&quot;totalEquiposAfectados&quot;, filas.size());</span>
+<span class="fc" id="L59">            model.addAttribute(&quot;totalIncidenciasPeriodo&quot;, totalIncidencias);</span>
+<span class="fc" id="L60">            model.addAttribute(&quot;totalAbiertasPeriodo&quot;, totalAbiertas);</span>
+<span class="fc" id="L61">            model.addAttribute(&quot;totalCerradasPeriodo&quot;, Math.max(0L, totalIncidencias - totalAbiertas));</span>
+<span class="fc" id="L62">            model.addAttribute(&quot;maxIncidenciasEquipo&quot;, Math.max(1L, maxPorEquipo));</span>
+<span class="nc" id="L63">        } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L64">            model.addAttribute(&quot;mensajeError&quot;, ex.getMessage());</span>
+<span class="nc" id="L65">            model.addAttribute(&quot;filas&quot;, List.of());</span>
+<span class="nc" id="L66">            model.addAttribute(&quot;totalEquiposAfectados&quot;, 0);</span>
+<span class="nc" id="L67">            model.addAttribute(&quot;totalIncidenciasPeriodo&quot;, 0L);</span>
+<span class="nc" id="L68">            model.addAttribute(&quot;totalAbiertasPeriodo&quot;, 0L);</span>
+<span class="nc" id="L69">            model.addAttribute(&quot;totalCerradasPeriodo&quot;, 0L);</span>
+<span class="nc" id="L70">            model.addAttribute(&quot;maxIncidenciasEquipo&quot;, 1L);</span>
+<span class="fc" id="L71">        }</span>
+<span class="fc" id="L72">        return &quot;reportes/recurrencia&quot;;</span>
+    }
+
+    @GetMapping(&quot;/salud&quot;)
+    public String dashboardSalud(@RequestParam(required = false) String mes, Model model) {
+<span class="fc" id="L77">        YearMonth mesSeleccionado = saludService.mesActual();</span>
+<span class="pc bpc" id="L78" title="1 of 4 branches missed.">        if (mes != null &amp;&amp; !mes.isBlank()) {</span>
+            try {
+<span class="nc" id="L80">                mesSeleccionado = YearMonth.parse(mes.trim());</span>
+<span class="fc" id="L81">            } catch (DateTimeParseException ex) {</span>
+<span class="fc" id="L82">                model.addAttribute(&quot;mensajeError&quot;,</span>
+                        &quot;Formato de mes invalido ('&quot; + mes + &quot;'). Se muestra el mes actual (&quot; + mesSeleccionado + &quot;).&quot;);
+<span class="nc" id="L84">            }</span>
+        }
+
+<span class="fc" id="L87">        List&lt;SaludLaboratorioDTO&gt; laboratoriosSalud = saludService.generarPanelSaludMensual(mesSeleccionado);</span>
+<span class="fc" id="L88">        List&lt;TendenciaMensualDTO&gt; tendencia = saludService.calcularTendenciaMensual(mesSeleccionado, 6);</span>
+<span class="fc" id="L89">        AnomaliaService.ResumenAlertasDTO resumenAlertas = anomaliaService.obtenerResumenAlertas();</span>
+
+<span class="pc bpc" id="L91" title="1 of 2 branches missed.">        int saludGlobal = laboratoriosSalud.isEmpty() ? 100</span>
+<span class="fc" id="L92">                : (int) Math.round(laboratoriosSalud.stream().mapToInt(SaludLaboratorioDTO::puntajePromedio).average().orElse(100.0));</span>
+<span class="pc bpc" id="L93" title="1 of 2 branches missed.">        int saludGlobalAnterior = laboratoriosSalud.isEmpty() ? 100</span>
+<span class="fc" id="L94">                : (int) Math.round(laboratoriosSalud.stream().mapToInt(SaludLaboratorioDTO::puntajeMesAnterior).average().orElse(100.0));</span>
+<span class="fc" id="L95">        int equiposCriticos = laboratoriosSalud.stream().mapToInt(SaludLaboratorioDTO::equiposCriticos).sum();</span>
+<span class="fc" id="L96">        int equiposSaludables = laboratoriosSalud.stream().mapToInt(SaludLaboratorioDTO::equiposSaludables).sum();</span>
+
+<span class="fc" id="L98">        model.addAttribute(&quot;mesSeleccionado&quot;, mesSeleccionado.toString());</span>
+<span class="fc" id="L99">        model.addAttribute(&quot;mesAnterior&quot;, mesSeleccionado.minusMonths(1).toString());</span>
+<span class="fc" id="L100">        model.addAttribute(&quot;mesSiguiente&quot;, mesSeleccionado.plusMonths(1).toString());</span>
+<span class="fc" id="L101">        model.addAttribute(&quot;saludGlobal&quot;, saludGlobal);</span>
+<span class="fc" id="L102">        model.addAttribute(&quot;deltaGlobal&quot;, saludGlobal - saludGlobalAnterior);</span>
+<span class="fc" id="L103">        model.addAttribute(&quot;equiposCriticosTotal&quot;, equiposCriticos);</span>
+<span class="fc" id="L104">        model.addAttribute(&quot;equiposSaludablesTotal&quot;, equiposSaludables);</span>
+<span class="fc" id="L105">        model.addAttribute(&quot;laboratoriosSalud&quot;, laboratoriosSalud);</span>
+<span class="fc" id="L106">        model.addAttribute(&quot;tendencia&quot;, tendencia);</span>
+<span class="fc" id="L107">        model.addAttribute(&quot;resumenAlertas&quot;, resumenAlertas);</span>
+<span class="fc" id="L108">        model.addAttribute(&quot;versionFormula&quot;, SaludService.VERSION_FORMULA);</span>
+<span class="fc" id="L109">        return &quot;reportes/salud&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

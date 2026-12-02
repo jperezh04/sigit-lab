@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AnomaliaService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.service</a> &gt; <span class="el_source">AnomaliaService.java</span></div><h1>AnomaliaService.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.service;
+
+import edu.unsa.sigitlab.model.CategoriaIncidencia;
+import edu.unsa.sigitlab.model.EstadoIncidencia;
+import edu.unsa.sigitlab.model.Incidencia;
+import edu.unsa.sigitlab.model.PrioridadIncidencia;
+import edu.unsa.sigitlab.repository.IncidenciaRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * SC-04: Motor determinista de deteccion de anomalias operativas (ANO-01..ANO-04) y evaluacion SLA.
+ */
+@Service
+public class AnomaliaService {
+
+    public static final int UMBRAL_REINCIDENCIA_7D = 2;
+    public static final int VENTANA_CORRELACION_MINUTOS = 60;
+    public static final long HORAS_RECAIDA_POST_CIERRE = 48L;
+
+    private final IncidenciaRepository incidenciaRepository;
+    private final SaludService saludService;
+    private final Clock clock;
+
+    @Autowired
+    public AnomaliaService(IncidenciaRepository incidenciaRepository, SaludService saludService) {
+<span class="fc" id="L34">        this(incidenciaRepository, saludService, Clock.systemDefaultZone());</span>
+<span class="fc" id="L35">    }</span>
+
+<span class="fc" id="L37">    public AnomaliaService(IncidenciaRepository incidenciaRepository, SaludService saludService, Clock clock) {</span>
+<span class="fc" id="L38">        this.incidenciaRepository = incidenciaRepository;</span>
+<span class="fc" id="L39">        this.saludService = saludService;</span>
+<span class="fc" id="L40">        this.clock = clock;</span>
+<span class="fc" id="L41">    }</span>
+
+    public long metaSlaHoras(PrioridadIncidencia prioridad) {
+<span class="fc bfc" id="L44" title="All 2 branches covered.">        if (prioridad == PrioridadIncidencia.ALTA) return 4L;</span>
+<span class="pc bpc" id="L45" title="1 of 2 branches missed.">        if (prioridad == PrioridadIncidencia.MEDIA) return 24L;</span>
+<span class="fc" id="L46">        return 72L;</span>
+    }
+
+    public EstadoSla evaluarSla(Incidencia inc) {
+<span class="pc bpc" id="L50" title="2 of 4 branches missed.">        if (inc == null || inc.getFechaRegistro() == null) {</span>
+<span class="nc" id="L51">            return new EstadoSla(&quot;EN_PLAZO&quot;, 0, 24);</span>
+        }
+<span class="fc" id="L53">        long metaHoras = metaSlaHoras(inc.getPrioridad());</span>
+<span class="pc bpc" id="L54" title="1 of 4 branches missed.">        LocalDateTime referencia = inc.getEstado() == EstadoIncidencia.CERRADA &amp;&amp; inc.getFechaCierre() != null</span>
+<span class="fc" id="L55">                ? inc.getFechaCierre()</span>
+<span class="fc" id="L56">                : LocalDateTime.now(clock);</span>
+<span class="fc" id="L57">        long minutosTranscurridos = Math.max(0L, Duration.between(inc.getFechaRegistro(), referencia).toMinutes());</span>
+<span class="fc" id="L58">        int pct = (int) Math.min(999L, Math.round((minutosTranscurridos * 100.0) / (metaHoras * 60.0)));</span>
+
+<span class="fc bfc" id="L60" title="All 2 branches covered.">        if (inc.getEstado() == EstadoIncidencia.CERRADA) {</span>
+<span class="pc bpc" id="L61" title="1 of 2 branches missed.">            return new EstadoSla(pct &lt;= 100 ? &quot;CUMPLIDO&quot; : &quot;FUERA_SLA&quot;, pct, metaHoras);</span>
+        }
+<span class="fc bfc" id="L63" title="All 2 branches covered.">        if (pct &gt;= 100) return new EstadoSla(&quot;VENCIDO&quot;, pct, metaHoras);</span>
+<span class="fc bfc" id="L64" title="All 2 branches covered.">        if (pct &gt;= 75) return new EstadoSla(&quot;EN_RIESGO&quot;, pct, metaHoras);</span>
+<span class="fc" id="L65">        return new EstadoSla(&quot;EN_PLAZO&quot;, pct, metaHoras);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public ResumenAlertasDTO obtenerResumenAlertas() {
+<span class="fc" id="L70">        LocalDateTime ahora = LocalDateTime.now(clock);</span>
+<span class="fc" id="L71">        List&lt;Incidencia&gt; ultimos30Dias = incidenciaRepository.findByFechaRegistroBetweenWithEquipo(</span>
+<span class="fc" id="L72">                ahora.minusDays(30), ahora.plusMinutes(1));</span>
+<span class="fc" id="L73">        List&lt;Incidencia&gt; activas = incidenciaRepository.findActivasWithEquipo();</span>
+
+<span class="fc" id="L75">        List&lt;AlertaOperativaDTO&gt; alertas = new ArrayList&lt;&gt;();</span>
+
+        // ANO-02: Correlacion espacial por laboratorio (&gt;=2 equipos distintos misma categoria en &lt;=60 min)
+<span class="fc" id="L78">        detectarFallaMasivaLaboratorio(ultimos30Dias, ahora, alertas);</span>
+
+        // ANO-03: SLA vencido o en riesgo en incidencias activas
+<span class="fc" id="L81">        long sinAsignarAlta = 0;</span>
+<span class="fc bfc" id="L82" title="All 2 branches covered.">        for (Incidencia inc : activas) {</span>
+<span class="pc bpc" id="L83" title="1 of 4 branches missed.">            if (inc.getEstado() == EstadoIncidencia.REGISTRADA &amp;&amp; inc.getPrioridad() == PrioridadIncidencia.ALTA) {</span>
+<span class="fc" id="L84">                sinAsignarAlta++;</span>
+            }
+<span class="fc" id="L86">            EstadoSla sla = evaluarSla(inc);</span>
+<span class="pc bpc" id="L87" title="2 of 4 branches missed.">            if (&quot;VENCIDO&quot;.equals(sla.nivel()) || &quot;EN_RIESGO&quot;.equals(sla.nivel())) {</span>
+<span class="nc bnc" id="L88" title="All 2 branches missed.">                String sev = &quot;VENCIDO&quot;.equals(sla.nivel()) ? &quot;CRITICA&quot; : &quot;ALTA&quot;;</span>
+<span class="nc" id="L89">                alertas.add(new AlertaOperativaDTO(</span>
+                        &quot;ANO-03&quot;,
+                        sev,
+<span class="nc bnc" id="L92" title="All 2 branches missed.">                        (&quot;VENCIDO&quot;.equals(sla.nivel()) ? &quot;SLA vencido en &quot; : &quot;SLA en riesgo en &quot;) + inc.getCodigo(),</span>
+<span class="nc" id="L93">                        inc.getEquipo().getCodigo() + &quot; (&quot; + inc.getPrioridad() + &quot;, estado &quot; + inc.getEstado()</span>
+<span class="nc" id="L94">                                + &quot; — &quot; + sla.porcentajeConsumido() + &quot;% del limite de &quot; + sla.metaHoras() + &quot;h).&quot;,</span>
+<span class="nc" id="L95">                        &quot;/incidencias/&quot; + inc.getId()</span>
+                ));
+            }
+<span class="fc" id="L98">        }</span>
+
+        // ANO-01: Reincidencia rapida por equipo (&gt;=2 fallas en 7 dias)
+<span class="fc" id="L101">        LocalDateTime hace7Dias = ahora.minusDays(7);</span>
+<span class="fc" id="L102">        Map&lt;Long, List&lt;Incidencia&gt;&gt; en7DiasPorEquipo = ultimos30Dias.stream()</span>
+<span class="pc bpc" id="L103" title="1 of 4 branches missed.">                .filter(i -&gt; i.getFechaRegistro() != null &amp;&amp; !i.getFechaRegistro().isBefore(hace7Dias))</span>
+<span class="fc" id="L104">                .collect(Collectors.groupingBy(i -&gt; i.getEquipo().getId()));</span>
+<span class="fc bfc" id="L105" title="All 2 branches covered.">        for (List&lt;Incidencia&gt; grupo : en7DiasPorEquipo.values()) {</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">            if (grupo.size() &gt;= UMBRAL_REINCIDENCIA_7D) {</span>
+<span class="fc" id="L107">                Incidencia ref = grupo.get(grupo.size() - 1);</span>
+<span class="fc" id="L108">                alertas.add(new AlertaOperativaDTO(</span>
+                        &quot;ANO-01&quot;,
+                        &quot;ALTA&quot;,
+<span class="fc" id="L111">                        &quot;Reincidencia rapida en &quot; + ref.getEquipo().getCodigo(),</span>
+<span class="fc" id="L112">                        grupo.size() + &quot; incidencias en los ultimos 7 dias (&quot;</span>
+<span class="fc" id="L113">                                + ref.getEquipo().getLaboratorio().getCodigo() + &quot;). Evaluar mantenimiento preventivo.&quot;,</span>
+                        &quot;/reportes/salud&quot;
+                ));
+            }
+<span class="fc" id="L117">        }</span>
+
+        // ANO-04: Recaida post-cierre (&lt;48h misma categoria)
+<span class="fc" id="L120">        Map&lt;Long, List&lt;Incidencia&gt;&gt; porEquipo30d = ultimos30Dias.stream()</span>
+<span class="fc" id="L121">                .collect(Collectors.groupingBy(i -&gt; i.getEquipo().getId()));</span>
+<span class="fc bfc" id="L122" title="All 2 branches covered.">        for (List&lt;Incidencia&gt; grupo : porEquipo30d.values()) {</span>
+<span class="fc" id="L123">            int recaidas = saludService.contarRecaidas(grupo);</span>
+<span class="pc bpc" id="L124" title="1 of 2 branches missed.">            if (recaidas &gt; 0) {</span>
+<span class="nc" id="L125">                Incidencia ref = grupo.get(grupo.size() - 1);</span>
+<span class="nc" id="L126">                alertas.add(new AlertaOperativaDTO(</span>
+                        &quot;ANO-04&quot;,
+                        &quot;ALTA&quot;,
+<span class="nc" id="L129">                        &quot;Recaida post-cierre detectada en &quot; + ref.getEquipo().getCodigo(),</span>
+                        recaidas + &quot; reapertura(s) de la misma categoria en menos de 48 horas tras un cierre.&quot;,
+<span class="nc" id="L131">                        &quot;/incidencias/&quot; + ref.getId()</span>
+                ));
+            }
+<span class="fc" id="L134">        }</span>
+
+        // SALUD-01: Deterioro acelerado de laboratorio (&gt;= 15 pts menos vs mes anterior) o equipos criticos
+<span class="fc" id="L137">        List&lt;SaludLaboratorioDTO&gt; saludActual = saludService.generarPanelSaludMensual(saludService.mesActual());</span>
+<span class="fc bfc" id="L138" title="All 2 branches covered.">        for (SaludLaboratorioDTO lab : saludActual) {</span>
+<span class="pc bpc" id="L139" title="1 of 2 branches missed.">            if (lab.deterioroAcelerado()) {</span>
+<span class="nc" id="L140">                alertas.add(new AlertaOperativaDTO(</span>
+                        &quot;SALUD-01&quot;,
+                        &quot;CRITICA&quot;,
+<span class="nc" id="L143">                        &quot;Deterioro acelerado en &quot; + lab.codigoLaboratorio(),</span>
+<span class="nc" id="L144">                        &quot;Salud bajo a &quot; + lab.puntajePromedio() + &quot;/100 (&quot; + lab.delta() + &quot; pts vs mes anterior).&quot;,</span>
+                        &quot;/reportes/salud&quot;
+                ));
+<span class="pc bpc" id="L147" title="1 of 2 branches missed.">            } else if (lab.equiposCriticos() &gt; 0) {</span>
+<span class="nc" id="L148">                alertas.add(new AlertaOperativaDTO(</span>
+                        &quot;SALUD-01&quot;,
+                        &quot;MEDIA&quot;,
+<span class="nc" id="L151">                        lab.equiposCriticos() + &quot; equipo(s) en estado critico en &quot; + lab.codigoLaboratorio(),</span>
+<span class="nc" id="L152">                        &quot;Salud promedio del laboratorio: &quot; + lab.puntajePromedio() + &quot;/100.&quot;,</span>
+                        &quot;/reportes/salud&quot;
+                ));
+            }
+<span class="fc" id="L156">        }</span>
+
+<span class="fc" id="L158">        alertas.sort(Comparator.comparingInt(a -&gt; severidadOrden(a.severidad())));</span>
+<span class="fc" id="L159">        long criticas = alertas.stream().filter(a -&gt; &quot;CRITICA&quot;.equals(a.severidad())).count();</span>
+<span class="fc" id="L160">        return new ResumenAlertasDTO(alertas.size(), criticas, sinAsignarAlta, alertas);</span>
+    }
+
+    private void detectarFallaMasivaLaboratorio(List&lt;Incidencia&gt; incidencias,
+                                                LocalDateTime ahora,
+                                                List&lt;AlertaOperativaDTO&gt; destino) {
+<span class="fc" id="L166">        LocalDateTime limite = ahora.minusMinutes(VENTANA_CORRELACION_MINUTOS);</span>
+<span class="fc" id="L167">        List&lt;Incidencia&gt; recientes = incidencias.stream()</span>
+<span class="pc bpc" id="L168" title="1 of 4 branches missed.">                .filter(i -&gt; i.getFechaRegistro() != null &amp;&amp; !i.getFechaRegistro().isBefore(limite))</span>
+<span class="fc bfc" id="L169" title="All 2 branches covered.">                .filter(i -&gt; i.getCategoria() == CategoriaIncidencia.RED</span>
+<span class="pc bpc" id="L170" title="1 of 2 branches missed.">                        || i.getCategoria() == CategoriaIncidencia.ENERGIA_PERIFERICOS)</span>
+<span class="fc" id="L171">                .toList();</span>
+
+<span class="fc" id="L173">        Map&lt;String, Set&lt;String&gt;&gt; equiposPorLabCat = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc bfc" id="L174" title="All 2 branches covered.">        for (Incidencia inc : recientes) {</span>
+<span class="fc" id="L175">            String clave = inc.getEquipo().getLaboratorio().getCodigo() + &quot;|&quot; + inc.getCategoria().name();</span>
+<span class="fc" id="L176">            equiposPorLabCat.computeIfAbsent(clave, k -&gt; new LinkedHashSet&lt;&gt;()).add(inc.getEquipo().getCodigo());</span>
+<span class="fc" id="L177">        }</span>
+
+<span class="fc bfc" id="L179" title="All 2 branches covered.">        for (Map.Entry&lt;String, Set&lt;String&gt;&gt; entry : equiposPorLabCat.entrySet()) {</span>
+<span class="fc bfc" id="L180" title="All 2 branches covered.">            if (entry.getValue().size() &gt;= 2) {</span>
+<span class="fc" id="L181">                String[] partes = entry.getKey().split(&quot;\\|&quot;);</span>
+<span class="fc" id="L182">                destino.add(new AlertaOperativaDTO(</span>
+                        &quot;ANO-02&quot;,
+                        &quot;CRITICA&quot;,
+                        &quot;Posible falla masiva de &quot; + partes[1] + &quot; en &quot; + partes[0],
+<span class="fc" id="L186">                        entry.getValue().size() + &quot; equipos distintos (&quot; + String.join(&quot;, &quot;, entry.getValue())</span>
+                                + &quot;) reportaron fallas en menos de 60 minutos.&quot;,
+                        &quot;/incidencias&quot;
+                ));
+            }
+<span class="fc" id="L191">        }</span>
+<span class="fc" id="L192">    }</span>
+
+    private int severidadOrden(String sev) {
+<span class="fc bfc" id="L195" title="All 2 branches covered.">        if (&quot;CRITICA&quot;.equals(sev)) return 0;</span>
+<span class="pc bpc" id="L196" title="1 of 2 branches missed.">        if (&quot;ALTA&quot;.equals(sev)) return 1;</span>
+<span class="nc" id="L197">        return 2;</span>
+    }
+
+<span class="fc" id="L200">    public record EstadoSla(String nivel, int porcentajeConsumido, long metaHoras) {</span>
+    }
+
+<span class="fc" id="L203">    public record ResumenAlertasDTO(int totalAlertas, long criticas, long sinAsignarAlta, List&lt;AlertaOperativaDTO&gt; alertas) {</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

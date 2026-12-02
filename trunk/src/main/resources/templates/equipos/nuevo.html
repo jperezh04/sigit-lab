@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Registrar Equipo | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container container-narrow">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="page-header">
+        <div class="page-header-copy">
+            <h1 id="main-content" tabindex="-1">Registrar Equipo Tecnologico</h1>
+            <p class="page-subtitle">Alta exclusiva para rol TECNICO con validacion de codigo patrimonial unico (RF-09 / RN-06).</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/equipos}" class="btn btn-secondary btn-sm">Volver al catalogo</a>
+        </div>
+    </div>
+
+    <section class="panel">
+        <form th:action="@{/equipos/nuevo}" method="post" aria-labelledby="main-content" data-prevent-double-submit>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="codigo">Codigo unico del equipo <span class="req-star" aria-hidden="true">*</span></label>
+                    <input type="text" id="codigo" name="codigo" required maxlength="30"
+                           autocorrect="off" autocapitalize="characters" spellcheck="false"
+                           enterkeyhint="next" aria-describedby="codigo-help"
+                           placeholder="Ej. PC-LA-03">
+                    <span id="codigo-help" class="hint">Se normaliza en mayusculas. RN-06 bloquea codigos duplicados.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipo">Tipo de equipo <span class="req-star" aria-hidden="true">*</span></label>
+                    <select id="tipo" name="tipo" required>
+                        <option value="">Seleccione un tipo</option>
+                        <option value="PC">PC / Estacion de trabajo</option>
+                        <option value="SWITCH">Switch de red</option>
+                        <option value="PROYECTOR">Proyector multimedia</option>
+                        <option value="IMPRESORA">Impresora</option>
+                        <option value="OTRO">Otro periferico</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="nombre">Nombre descriptivo <span class="req-star" aria-hidden="true">*</span></label>
+                <input type="text" id="nombre" name="nombre" required maxlength="100"
+                       enterkeyhint="next" placeholder="Ej. Estacion de Trabajo 03 - Fila A">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="laboratorioId">Laboratorio asignado <span class="req-star" aria-hidden="true">*</span></label>
+                    <select id="laboratorioId" name="laboratorioId" required>
+                        <option value="">Seleccione laboratorio</option>
+                        <option th:each="lab : ${laboratorios}" th:value="${lab.id}"
+                                th:text="${lab.codigo + ' - ' + lab.nombre}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="estadoOperativo">Estado operativo inicial</label>
+                    <select id="estadoOperativo" name="estadoOperativo">
+                        <option th:each="est : ${estados}" th:value="${est}" th:text="${est}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block-start: 0.5rem;">
+                <button type="submit" id="btn-guardar-equipo" class="btn btn-primary">Guardar equipo</button>
+                <a th:href="@{/equipos}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

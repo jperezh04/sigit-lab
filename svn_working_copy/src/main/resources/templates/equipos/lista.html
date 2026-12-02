@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Catalogo de Equipos | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="page-header">
+        <div class="page-header-copy">
+            <h1 id="main-content" tabindex="-1">Catalogo de Equipos por Laboratorio</h1>
+            <p class="page-subtitle">Inventario oficial de estaciones, switches y proyectores con estado operativo sincronizado (RF-02 / RF-09).</p>
+        </div>
+        <div class="page-actions">
+            <a th:if="${esTecnico}" th:href="@{/equipos/nuevo}" id="btn-nuevo-equipo" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Nuevo equipo</span>
+            </a>
+        </div>
+    </div>
+
+    <section class="kpi-strip" aria-label="Resumen de estado de equipos">
+        <article class="kpi-tile">
+            <div class="kpi-label"><span>Total inventariado</span></div>
+            <div class="kpi-value" th:text="${#lists.size(equipos)}">0</div>
+            <div class="kpi-foot" th:text="${#lists.size(laboratorios) + ' laboratorios activos'}"></div>
+        </article>
+        <article class="kpi-tile">
+            <div class="kpi-label"><span>Operativos</span><span class="dot dot-OPERATIVO" aria-hidden="true"></span></div>
+            <div class="kpi-value kpi-value-success" th:text="${equiposOperativos}">0</div>
+            <div class="kpi-foot">Disponibles para practicas</div>
+        </article>
+        <article class="kpi-tile">
+            <div class="kpi-label"><span>Con incidencia</span><span class="dot dot-CON_INCIDENCIA" aria-hidden="true"></span></div>
+            <div class="kpi-value kpi-value-danger" th:text="${equiposConIncidencia}">0</div>
+            <div class="kpi-foot">Con ticket reportado activo</div>
+        </article>
+        <article class="kpi-tile">
+            <div class="kpi-label"><span>En mantenimiento</span><span class="dot dot-EN_MANTENIMIENTO" aria-hidden="true"></span></div>
+            <div class="kpi-value kpi-value-warn" th:text="${equiposEnMantenimiento}">0</div>
+            <div class="kpi-foot">Intervencion tecnica en curso</div>
+        </article>
+    </section>
+
+    <section class="panel">
+        <search>
+            <div class="filter-toolbar" data-filter-table="tabla-equipos" role="group" aria-label="Filtros del catalogo de equipos">
+                <div class="filter-field filter-field-search">
+                    <label for="filtro-eq-q">Buscar codigo, nombre o tipo</label>
+                    <input type="search" id="filtro-eq-q" data-filter-search
+                           autocorrect="off" autocapitalize="none" spellcheck="false"
+                           placeholder="Ej. PC-LA-01, Switch, Proyector...">
+                </div>
+                <div class="filter-field">
+                    <label for="filtro-eq-lab">Laboratorio</label>
+                    <select id="filtro-eq-lab" data-filter-key="lab">
+                        <option value="">Todos los laboratorios</option>
+                        <option th:each="lab : ${laboratorios}" th:value="${lab.codigo}"
+                                th:text="${lab.codigo + ' - ' + lab.nombre}"></option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="filtro-eq-estado">Estado operativo</label>
+                    <select id="filtro-eq-estado" data-filter-key="estado">
+                        <option value="">Todos los estados</option>
+                        <option th:each="est : ${estados}" th:value="${est}" th:text="${est}"></option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" data-filter-clear>Limpiar</button>
+            </div>
+        </search>
+
+        <div class="filter-summary">
+            <span id="tabla-equipos-count" class="tabular" role="status" aria-live="polite"
+                  th:text="${'Mostrando ' + #lists.size(equipos) + ' de ' + #lists.size(equipos) + ' registros'}"></span>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-equipos" class="table-wrapper table-stack">
+            <table id="tabla-equipos">
+                <caption id="cap-equipos" class="visually-hidden">Catalogo de equipos tecnologicos</caption>
+                <thead>
+                <tr>
+                    <th scope="col"><button type="button" class="sort-btn">Codigo</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Nombre</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Tipo</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Laboratorio</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Estado Operativo</button></th>
+                    <th scope="col">Acciones</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="item : ${equipos}"
+                    data-row="true"
+                    th:attr="data-lab=${item.laboratorio.codigo},
+                             data-estado=${item.estadoOperativo},
+                             data-search=${item.codigo + ' ' + item.nombre + ' ' + item.tipo + ' ' + item.laboratorio.codigo + ' ' + item.laboratorio.nombre}">
+                    <th scope="row" class="mono" th:text="${item.codigo}"></th>
+                    <td data-label="Nombre" th:text="${item.nombre}"></td>
+                    <td data-label="Tipo"><span class="mono" th:text="${item.tipo}"></span></td>
+                    <td data-label="Laboratorio" th:text="${item.laboratorio.codigo + ' - ' + item.laboratorio.nombre}"></td>
+                    <td data-label="Estado Operativo">
+                        <span class="badge" th:classappend="'badge-' + ${item.estadoOperativo}" th:text="${item.estadoOperativo}"></span>
+                    </td>
+                    <td data-label="Acciones">
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem;">
+                            <a th:href="@{/incidencias/nueva(equipoId=${item.id})}"
+                               class="btn btn-secondary btn-sm"
+                               th:aria-label="${'Reportar incidencia en ' + item.codigo}">Reportar falla</a>
+                            <form th:if="${esTecnico}"
+                                  th:action="@{'/equipos/' + ${item.id} + '/estado'}"
+                                  method="post"
+                                  class="inline-status-form">
+                                <label th:for="'estado-eq-' + ${item.id}" class="visually-hidden"
+                                       th:text="${'Nuevo estado para ' + item.codigo}">Estado</label>
+                                <select th:id="'estado-eq-' + ${item.id}" name="estadoOperativo">
+                                    <option th:each="est : ${estados}"
+                                            th:value="${est}"
+                                            th:text="${est}"
+                                            th:selected="${est == item.estadoOperativo}"></option>
+                                </select>
+                                <button type="submit" class="btn btn-ghost btn-sm"
+                                        th:aria-label="${'Actualizar estado de ' + item.codigo}">Guardar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                <tr id="tabla-equipos-empty-filter" hidden>
+                    <td colspan="6" class="empty-state">
+                        <strong>Sin coincidencias con los filtros aplicados</strong>
+                        Pruebe limpiar la busqueda o seleccionar otro laboratorio.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

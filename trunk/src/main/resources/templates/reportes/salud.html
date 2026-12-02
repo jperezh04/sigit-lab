@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Salud Operativa por Laboratorio | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="page-header">
+        <div class="page-header-copy">
+            <h1 id="main-content" tabindex="-1">Salud Operativa y Anomalias por Laboratorio (SC-04)</h1>
+            <p class="page-subtitle">Indice determinista 0–100 por estacion y laboratorio con evolucion mensual, alertas tempranas (ANO-01..04) y MTTR real.</p>
+        </div>
+        <div class="page-actions no-print">
+            <a th:href="@{/reportes/salud(mes=${mesAnterior})}" class="btn btn-secondary btn-sm">&larr; Mes anterior</a>
+            <a th:href="@{/reportes/salud(mes=${mesSiguiente})}" class="btn btn-secondary btn-sm">Mes siguiente &rarr;</a>
+            <button type="button" id="btn-print-report" class="btn btn-primary btn-sm">Imprimir panel</button>
+        </div>
+    </div>
+
+    <section class="panel no-print" aria-labelledby="titulo-filtro-mes">
+        <h2 id="titulo-filtro-mes" class="visually-hidden">Seleccion de mes de analisis</h2>
+        <search>
+            <form th:action="@{/reportes/salud}" method="get" class="health-filter-form">
+                <div class="form-group" style="margin-block-end: 0; max-inline-size: 240px;">
+                    <label for="mes">Mes de evaluacion (YYYY-MM)</label>
+                    <input type="month" id="mes" name="mes" th:value="${mesSeleccionado}" required>
+                </div>
+                <button type="submit" id="btn-consultar-salud" class="btn btn-primary">Evaluar mes</button>
+                <span class="hint mono" th:text="${'Formula determinista ' + versionFormula + ' · 100 % offline'}"></span>
+            </form>
+        </search>
+    </section>
+
+    <section class="kpi-strip" aria-label="Resumen ejecutivo de salud">
+        <article class="kpi-tile">
+            <div class="kpi-label">
+                <span>Salud global del mes</span>
+                <span class="mono" th:text="${mesSeleccionado}">2026-12</span>
+            </div>
+            <div class="kpi-value"
+                 th:classappend="${saludGlobal >= 85 ? ' kpi-value-success' : (saludGlobal >= 60 ? ' kpi-value-warn' : ' kpi-value-danger')}"
+                 th:text="${saludGlobal + ' / 100'}">100 / 100</div>
+            <div class="kpi-foot"
+                 th:text="${(deltaGlobal >= 0 ? '▲ +' : '▼ ') + deltaGlobal + ' pts vs mes anterior'}"></div>
+        </article>
+
+        <article class="kpi-tile">
+            <div class="kpi-label">
+                <span>Equipos saludables</span>
+                <span class="dot dot-OPERATIVO" aria-hidden="true"></span>
+            </div>
+            <div class="kpi-value kpi-value-success" th:text="${equiposSaludablesTotal}">0</div>
+            <div class="kpi-foot">Puntaje entre 85 y 100</div>
+        </article>
+
+        <article class="kpi-tile">
+            <div class="kpi-label">
+                <span>Equipos criticos</span>
+                <span class="dot dot-ALTA" aria-hidden="true"></span>
+            </div>
+            <div class="kpi-value kpi-value-danger" th:text="${equiposCriticosTotal}">0</div>
+            <div class="kpi-foot">Puntaje &lt; 60 (mantenimiento preventivo)</div>
+        </article>
+
+        <article class="kpi-tile">
+            <div class="kpi-label">
+                <span>Alertas activas (ANO / SLA)</span>
+                <span class="dot dot-MEDIA" aria-hidden="true"></span>
+            </div>
+            <div class="kpi-value kpi-value-accent" th:text="${resumenAlertas.totalAlertas()}">0</div>
+            <div class="kpi-foot" th:text="${resumenAlertas.criticas() + ' criticas · ' + resumenAlertas.sinAsignarAlta() + ' ALTA sin asignar'}"></div>
+        </article>
+    </section>
+
+    <!-- Panel de alertas y anomalias detectadas -->
+    <section class="panel" aria-labelledby="titulo-alertas-op">
+        <div class="panel-header">
+            <h2 id="titulo-alertas-op">Alertas Operativas y Anomalias Detectadas (ANO-01..04)</h2>
+            <span class="panel-meta tabular" th:text="${resumenAlertas.totalAlertas() + ' alerta(s) vigente(s)'}"></span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(resumenAlertas.alertas())}" class="alert alert-success" style="margin-block-end: 0;">
+            <span>Sin anomalias activas ni alertas SLA vencidas. Todos los laboratorios operan dentro de parametros nominales.</span>
+        </div>
+
+        <ul th:if="${!#lists.isEmpty(resumenAlertas.alertas())}" class="anomaly-list">
+            <li th:each="al : ${resumenAlertas.alertas()}" class="anomaly-item"
+                th:classappend="${' anomaly-' + al.severidad()}">
+                <div class="anomaly-head">
+                    <span class="badge"
+                          th:classappend="${al.severidad() == 'CRITICA' ? 'badge-ALTA' : (al.severidad() == 'ALTA' ? 'badge-MEDIA' : 'badge-REGISTRADA')}"
+                          th:text="${al.codigo() + ' · ' + al.severidad()}"></span>
+                    <strong th:text="${al.titulo()}"></strong>
+                </div>
+                <p class="hint" style="margin: 0.25rem 0 0;" th:text="${al.detalle()}"></p>
+                <a th:href="@{${al.enlace()}}" class="btn btn-ghost btn-sm no-print" style="margin-block-start: 0.45rem;">Inspeccionar &rarr;</a>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Tarjetas de salud por laboratorio con medidor circular SVG -->
+    <section class="health-lab-grid" aria-label="Salud por laboratorio">
+        <article th:each="lab : ${laboratoriosSalud}" class="panel health-lab-card">
+            <div class="health-lab-top">
+                <div>
+                    <h2 style="margin: 0;" th:text="${lab.codigoLaboratorio() + ' — ' + lab.nombreLaboratorio()}"></h2>
+                    <p class="hint" style="margin: 0.15rem 0 0;" th:text="${lab.ubicacion()}"></p>
+                </div>
+                <span class="badge"
+                      th:classappend="${lab.clasificacion() == 'SALUDABLE' ? 'badge-OPERATIVO' : (lab.clasificacion() == 'OBSERVACION' ? 'badge-MEDIA' : 'badge-ALTA')}"
+                      th:text="${lab.clasificacion()}"></span>
+            </div>
+
+            <div class="health-gauge-row">
+                <svg class="health-ring" viewBox="0 0 100 100" width="96" height="96" role="img"
+                     th:attr="aria-label=${'Salud de ' + lab.codigoLaboratorio() + ': ' + lab.puntajePromedio() + ' sobre 100'}">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border-subtle)" stroke-width="10"/>
+                    <circle cx="50" cy="50" r="40" fill="none"
+                            th:attr="stroke=${lab.puntajePromedio() >= 85 ? 'var(--st-success-dot)' : (lab.puntajePromedio() >= 60 ? 'var(--st-warn-dot)' : 'var(--st-danger-dot)')},
+                                     stroke-dasharray=${(lab.puntajePromedio() * 2.513) + ' 251.3'}"
+                            stroke-width="10" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+                    <text x="50" y="54" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink-primary)"
+                          th:text="${lab.puntajePromedio()}">100</text>
+                </svg>
+
+                <div class="health-lab-stats">
+                    <div class="delta-chip"
+                         th:classappend="${lab.delta() < 0 ? ' is-down' : ' is-up'}"
+                         th:text="${(lab.delta() >= 0 ? '▲ +' : '▼ ') + lab.delta() + ' pts vs mes anterior (' + lab.puntajeMesAnterior() + ')'}"></div>
+                    <div class="hint" th:text="${'Saludables: ' + lab.equiposSaludables() + ' · Observacion: ' + lab.equiposObservacion() + ' · Criticos: ' + lab.equiposCriticos()}"></div>
+                    <div class="hint mono" th:text="${'MTTR del mes: ' + (lab.mttrHoras() != null ? lab.mttrHoras() + ' h' : 'Sin cierres en el mes')}"></div>
+                    <div th:if="${lab.deterioroAcelerado()}" class="badge badge-ALTA" style="margin-block-start: 0.3rem;">
+                        Deterioro acelerado (&le; -15 pts)
+                    </div>
+                </div>
+            </div>
+
+            <div class="health-heatmap">
+                <a th:each="item : ${lab.equipos()}" th:href="@{/incidencias/nueva(equipoId=${item.equipoId()})}"
+                   class="heat-pc"
+                   th:classappend="${' heat-' + item.clasificacion()}">
+                    <div class="heat-pc-head">
+                        <span class="mono" style="font-weight: 700;" th:text="${item.codigoEquipo()}"></span>
+                        <span class="mono tabular" style="font-weight: 700;" th:text="${item.puntaje() + '/100'}"></span>
+                    </div>
+                    <div class="heat-bar-track" aria-hidden="true">
+                        <div class="heat-bar-fill" th:style="'inline-size:' + ${item.puntaje()} + '%'"></div>
+                    </div>
+                    <div class="heat-pc-meta">
+                        <span th:text="${item.totalIncidencias() + ' inc. (' + item.incidenciasAbiertas() + ' ab.)'}"></span>
+                        <span class="mono" th:text="${(item.delta() >= 0 ? '+' : '') + item.delta()}"></span>
+                    </div>
+                    <div class="hint" style="font-size: 0.72rem;" th:text="${item.desglose()}"></div>
+                </a>
+            </div>
+        </article>
+    </section>
+
+    <!-- Tendencia historica de 6 meses (SVG 100 % offline + tabla accesible) -->
+    <section class="panel" aria-labelledby="titulo-tendencia">
+        <div class="panel-header">
+            <h2 id="titulo-tendencia">Evolucion Mensual de Salud Operativa (Ultimos 6 Meses)</h2>
+            <span class="panel-meta">Comparativa historica para detectar reduccion sostenida</span>
+        </div>
+
+        <div class="trend-bars-wrap" role="img" aria-label="Grafico de barras de salud global en los ultimos 6 meses">
+            <div th:each="pt : ${tendencia}" class="trend-col">
+                <div class="trend-val mono tabular" th:text="${pt.saludGlobal()}">100</div>
+                <div class="trend-bar-track">
+                    <div class="trend-bar-fill"
+                         th:classappend="${pt.saludGlobal() >= 85 ? ' fill-ok' : (pt.saludGlobal() >= 60 ? ' fill-warn' : ' fill-crit')}"
+                         th:style="'block-size:' + ${pt.saludGlobal()} + '%'"></div>
+                </div>
+                <div class="trend-lbl mono" th:text="${pt.mesEtiqueta()}">Dic</div>
+                <div class="hint" style="font-size: 0.72rem;" th:text="${pt.totalIncidencias() + ' inc.'}"></div>
+            </div>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-tendencia" class="table-wrapper" style="margin-block-start: 1rem;">
+            <table>
+                <caption id="cap-tendencia" class="visually-hidden">Tabla historica mensual de salud por laboratorio</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Mes</th>
+                    <th scope="col">Salud Global</th>
+                    <th scope="col" th:each="lab : ${laboratoriosSalud}" th:text="${lab.codigoLaboratorio()}">LAB</th>
+                    <th scope="col">Incidencias del Mes</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="pt : ${tendencia}">
+                    <th scope="row" class="mono" th:text="${pt.mesEtiqueta() + ' (' + pt.mesIso() + ')'}"></th>
+                    <td class="mono tabular"><strong th:text="${pt.saludGlobal() + ' / 100'}"></strong></td>
+                    <td class="mono tabular" th:each="lab : ${laboratoriosSalud}"
+                        th:text="${pt.saludPorLaboratorio().get(lab.codigoLaboratorio()) + ' / 100'}"></td>
+                    <td class="mono tabular" th:text="${pt.totalIncidencias()}">0</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <details style="margin-block-start: 1rem;">
+            <summary style="cursor: pointer; font-weight: 600; font-size: 0.9rem;">Ver formula auditable del Indice de Salud (v1.0)</summary>
+            <p class="hint" style="margin-block-start: 0.45rem;">
+                Cada equipo inicia el mes en <strong>100 puntos</strong>. Descuentos deterministas:
+                <code class="mono">-20</code> por incidencia <strong>ALTA</strong>,
+                <code class="mono">-10</code> por <strong>MEDIA</strong>,
+                <code class="mono">-5</code> por <strong>BAJA</strong>,
+                <code class="mono">-10</code> adicionales por cada ticket aun abierto y
+                <code class="mono">-15</code> por cada recaida de la misma categoria dentro de 48h tras un cierre (acotado entre 0 y 100).
+                Un laboratorio dispara alerta de deterioro acelerado si cae <strong>&ge; 15 puntos</strong> respecto al mes anterior.
+            </p>
+        </details>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

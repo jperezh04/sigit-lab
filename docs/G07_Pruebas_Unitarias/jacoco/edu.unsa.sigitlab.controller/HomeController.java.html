@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HomeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.controller</a> &gt; <span class="el_source">HomeController.java</span></div><h1>HomeController.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.controller;
+
+import edu.unsa.sigitlab.model.Equipo;
+import edu.unsa.sigitlab.model.EstadoEquipo;
+import edu.unsa.sigitlab.model.EstadoIncidencia;
+import edu.unsa.sigitlab.model.Incidencia;
+import edu.unsa.sigitlab.model.PrioridadIncidencia;
+import edu.unsa.sigitlab.service.EquipoService;
+import edu.unsa.sigitlab.service.IncidenciaService;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+
+import java.util.List;
+
+@Controller
+public class HomeController {
+
+    private final IncidenciaService incidenciaService;
+    private final EquipoService equipoService;
+
+<span class="fc" id="L23">    public HomeController(IncidenciaService incidenciaService, EquipoService equipoService) {</span>
+<span class="fc" id="L24">        this.incidenciaService = incidenciaService;</span>
+<span class="fc" id="L25">        this.equipoService = equipoService;</span>
+<span class="fc" id="L26">    }</span>
+
+    @GetMapping(&quot;/login&quot;)
+    public String login() {
+<span class="fc" id="L30">        return &quot;login&quot;;</span>
+    }
+
+    @GetMapping(&quot;/&quot;)
+    public String dashboard(Authentication authentication, Model model) {
+<span class="fc" id="L35">        List&lt;Incidencia&gt; incidencias = incidenciaService.listarParaUsuario(authentication.getName());</span>
+<span class="fc" id="L36">        List&lt;Equipo&gt; equipos = equipoService.listarEquipos();</span>
+
+<span class="fc bfc" id="L38" title="All 2 branches covered.">        long registradas = incidencias.stream().filter(i -&gt; i.getEstado() == EstadoIncidencia.REGISTRADA).count();</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        long asignadas = incidencias.stream().filter(i -&gt; i.getEstado() == EstadoIncidencia.ASIGNADA).count();</span>
+<span class="pc bpc" id="L40" title="1 of 2 branches missed.">        long enAtencion = incidencias.stream().filter(i -&gt; i.getEstado() == EstadoIncidencia.EN_ATENCION).count();</span>
+<span class="fc" id="L41">        long abiertas = registradas + asignadas + enAtencion;</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        long resueltas = incidencias.stream().filter(i -&gt; i.getEstado() == EstadoIncidencia.RESUELTA).count();</span>
+<span class="fc bfc" id="L43" title="All 2 branches covered.">        long cerradas = incidencias.stream().filter(i -&gt; i.getEstado() == EstadoIncidencia.CERRADA).count();</span>
+<span class="fc" id="L44">        long altaPrioridadActiva = incidencias.stream()</span>
+<span class="fc bfc" id="L45" title="All 4 branches covered.">                .filter(i -&gt; i.getPrioridad() == PrioridadIncidencia.ALTA &amp;&amp; i.getEstado() != EstadoIncidencia.CERRADA)</span>
+<span class="fc" id="L46">                .count();</span>
+
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        long equiposOperativos = equipos.stream().filter(e -&gt; e.getEstadoOperativo() == EstadoEquipo.OPERATIVO).count();</span>
+<span class="fc bfc" id="L49" title="All 2 branches covered.">        long equiposConIncidencia = equipos.stream().filter(e -&gt; e.getEstadoOperativo() == EstadoEquipo.CON_INCIDENCIA).count();</span>
+<span class="fc bfc" id="L50" title="All 2 branches covered.">        long equiposEnMantenimiento = equipos.stream().filter(e -&gt; e.getEstadoOperativo() == EstadoEquipo.EN_MANTENIMIENTO).count();</span>
+
+<span class="fc" id="L52">        model.addAttribute(&quot;totalIncidencias&quot;, incidencias.size());</span>
+<span class="fc" id="L53">        model.addAttribute(&quot;incidenciasRegistradas&quot;, registradas);</span>
+<span class="fc" id="L54">        model.addAttribute(&quot;incidenciasAsignadas&quot;, asignadas);</span>
+<span class="fc" id="L55">        model.addAttribute(&quot;incidenciasEnAtencion&quot;, enAtencion);</span>
+<span class="fc" id="L56">        model.addAttribute(&quot;incidenciasAbiertas&quot;, abiertas);</span>
+<span class="fc" id="L57">        model.addAttribute(&quot;incidenciasResueltas&quot;, resueltas);</span>
+<span class="fc" id="L58">        model.addAttribute(&quot;incidenciasCerradas&quot;, cerradas);</span>
+<span class="fc" id="L59">        model.addAttribute(&quot;incidenciasAltaActivas&quot;, altaPrioridadActiva);</span>
+
+<span class="fc" id="L61">        model.addAttribute(&quot;totalEquipos&quot;, equipos.size());</span>
+<span class="fc" id="L62">        model.addAttribute(&quot;equiposOperativos&quot;, equiposOperativos);</span>
+<span class="fc" id="L63">        model.addAttribute(&quot;equiposConIncidencia&quot;, equiposConIncidencia);</span>
+<span class="fc" id="L64">        model.addAttribute(&quot;equiposEnMantenimiento&quot;, equiposEnMantenimiento);</span>
+<span class="fc" id="L65">        model.addAttribute(&quot;equipos&quot;, equipos);</span>
+<span class="fc" id="L66">        model.addAttribute(&quot;laboratorios&quot;, equipoService.listarLaboratorios());</span>
+<span class="fc" id="L67">        model.addAttribute(&quot;recientes&quot;, incidencias.stream().limit(6).toList());</span>
+<span class="fc" id="L68">        return &quot;dashboard&quot;;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

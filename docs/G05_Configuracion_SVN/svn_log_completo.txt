@@ -1,0 +1,166 @@
+﻿------------------------------------------------------------------------
+r11 | Jeremy | 2026-12-01 20:38:11 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   A /tags/v1.0.0 (from /trunk:10)
+
+[G05][CONFIGURACION] r11: Etiqueta oficial de liberacion tags/v1.0.0
+------------------------------------------------------------------------
+r10 | Jeremy | 2026-12-01 20:38:11 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   A /trunk/src/test
+   A /trunk/src/test/java
+   A /trunk/src/test/java/edu
+   A /trunk/src/test/java/edu/unsa
+   A /trunk/src/test/java/edu/unsa/sigitlab
+   A /trunk/src/test/java/edu/unsa/sigitlab/controller
+   A /trunk/src/test/java/edu/unsa/sigitlab/controller/SigitLabIntegrationWebTest.java
+   A /trunk/src/test/java/edu/unsa/sigitlab/service
+   A /trunk/src/test/java/edu/unsa/sigitlab/service/AnomaliaServiceTest.java
+   A /trunk/src/test/java/edu/unsa/sigitlab/service/EquipoServiceTest.java
+   A /trunk/src/test/java/edu/unsa/sigitlab/service/IncidenciaServiceTest.java
+   A /trunk/src/test/java/edu/unsa/sigitlab/service/PrioridadServiceTest.java
+   A /trunk/src/test/java/edu/unsa/sigitlab/service/ReporteServiceTest.java
+   A /trunk/src/test/java/edu/unsa/sigitlab/service/SaludServiceTest.java
+
+[G07][CALIDAD] r10: Incorpora suite completa JUnit 5 + MockMvc (41 casos, 93.45% cobertura service)
+------------------------------------------------------------------------
+r9 | Jeremy | 2026-12-01 20:38:10 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   M /trunk
+   M /trunk/RELEASE_NOTES.txt
+   A /trunk/src/main/java/edu/unsa/sigitlab/controller/AlertaApiController.java (from /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/controller/AlertaApiController.java:8)
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/AlertaOperativaDTO.java (from /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/AlertaOperativaDTO.java:8)
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/AnomaliaService.java (from /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/AnomaliaService.java:8)
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/SaludEquipoDTO.java (from /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/SaludEquipoDTO.java:8)
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/SaludLaboratorioDTO.java (from /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/SaludLaboratorioDTO.java:8)
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/SaludService.java (from /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/SaludService.java:8)
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/TendenciaMensualDTO.java (from /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/TendenciaMensualDTO.java:8)
+   A /trunk/src/main/resources/templates/reportes/salud.html (from /branches/feat-sc04-salud-alertas/src/main/resources/templates/reportes/salud.html:8)
+
+[G05,SC-04][CONFIGURACION] r9: Resolucion de conflicto en RELEASE_NOTES.txt e integracion de rama feat-sc04 a trunk
+------------------------------------------------------------------------
+r8 | Jeremy | 2026-12-01 20:38:09 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   M /trunk/RELEASE_NOTES.txt
+
+[G05,G06][CONFIGURACION] r8: Actualiza RELEASE_NOTES en trunk (prepara escenario de conflicto controlado)
+------------------------------------------------------------------------
+r7 | Jeremy | 2026-12-01 20:38:09 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   M /branches/feat-sc04-salud-alertas/RELEASE_NOTES.txt
+   A /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/controller/AlertaApiController.java
+   A /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/AlertaOperativaDTO.java
+   A /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/AnomaliaService.java
+   A /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/SaludEquipoDTO.java
+   A /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/SaludLaboratorioDTO.java
+   A /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/SaludService.java
+   A /branches/feat-sc04-salud-alertas/src/main/java/edu/unsa/sigitlab/service/TendenciaMensualDTO.java
+   A /branches/feat-sc04-salud-alertas/src/main/resources/templates/reportes/salud.html
+
+[SC-04,RF-10][DESARROLLO] r7: Implementa SaludService, AnomaliaService, AlertaApiController y vista salud.html en rama
+------------------------------------------------------------------------
+r6 | Jeremy | 2026-12-01 20:38:08 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   A /branches/feat-sc04-salud-alertas (from /trunk:5)
+
+[G05,SC-04][CONFIGURACION] r6: Creacion de rama branches/feat-sc04-salud-alertas
+------------------------------------------------------------------------
+r5 | Jeremy | 2026-12-01 20:38:08 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   A /trunk/src/main/java/edu/unsa/sigitlab/controller
+   A /trunk/src/main/java/edu/unsa/sigitlab/controller/EquipoController.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/controller/GlobalModelAttributes.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/controller/HomeController.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/controller/IncidenciaController.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/controller/ReporteController.java
+   A /trunk/src/main/resources/static
+   A /trunk/src/main/resources/static/css
+   A /trunk/src/main/resources/static/css/sigitlab.css
+   A /trunk/src/main/resources/static/favicon.svg
+   A /trunk/src/main/resources/static/js
+   A /trunk/src/main/resources/static/js/sigitlab.js
+   A /trunk/src/main/resources/templates
+   A /trunk/src/main/resources/templates/dashboard.html
+   A /trunk/src/main/resources/templates/equipos
+   A /trunk/src/main/resources/templates/equipos/lista.html
+   A /trunk/src/main/resources/templates/equipos/nuevo.html
+   A /trunk/src/main/resources/templates/error
+   A /trunk/src/main/resources/templates/error/403.html
+   A /trunk/src/main/resources/templates/error/404.html
+   A /trunk/src/main/resources/templates/error/error.html
+   A /trunk/src/main/resources/templates/fragments.html
+   A /trunk/src/main/resources/templates/incidencias
+   A /trunk/src/main/resources/templates/incidencias/detalle.html
+   A /trunk/src/main/resources/templates/incidencias/lista.html
+   A /trunk/src/main/resources/templates/incidencias/nueva.html
+   A /trunk/src/main/resources/templates/login.html
+   A /trunk/src/main/resources/templates/reportes
+   A /trunk/src/main/resources/templates/reportes/recurrencia.html
+
+[RF-01..RF-10][DISENO] r5: Controladores Spring MVC, vistas Thymeleaf accesibles y estilos offline
+------------------------------------------------------------------------
+r4 | Jeremy | 2026-12-01 20:38:06 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   A /trunk/src/main/java/edu/unsa/sigitlab/service
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/EquipoService.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/IncidenciaService.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/PrioridadService.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/RecurrenciaEquipoDTO.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/service/ReporteService.java
+
+[RF-03..RF-10,RN-03][DESARROLLO] r4: Servicios de negocio, matriz prioridad v1.0 y maquina de estados
+------------------------------------------------------------------------
+r3 | Jeremy | 2026-12-01 20:38:06 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   A /trunk/src/main/java/edu/unsa/sigitlab/config
+   A /trunk/src/main/java/edu/unsa/sigitlab/config/DataInitializer.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/security
+   A /trunk/src/main/java/edu/unsa/sigitlab/security/CustomUserDetailsService.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/security/SecurityConfig.java
+
+[RF-01,RNF-02,G06][CONFIGURACION] r3: Seguridad RBAC Spring Security (CTRL-01) y DataInitializer idempotente
+------------------------------------------------------------------------
+r2 | Jeremy | 2026-12-01 20:38:05 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   M /trunk
+   A /trunk/RELEASE_NOTES.txt
+   A /trunk/pom.xml
+   A /trunk/run_sigitlab.ps1
+   A /trunk/src
+   A /trunk/src/main
+   A /trunk/src/main/java
+   A /trunk/src/main/java/edu
+   A /trunk/src/main/java/edu/unsa
+   A /trunk/src/main/java/edu/unsa/sigitlab
+   A /trunk/src/main/java/edu/unsa/sigitlab/SigitLabApplication.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/CategoriaIncidencia.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/Equipo.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/EstadoEquipo.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/EstadoIncidencia.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/HistorialEstado.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/Incidencia.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/Laboratorio.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/NivelImpacto.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/PrioridadIncidencia.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/RolUsuario.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/model/Usuario.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/repository
+   A /trunk/src/main/java/edu/unsa/sigitlab/repository/EquipoRepository.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/repository/HistorialEstadoRepository.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/repository/IncidenciaRepository.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/repository/LaboratorioRepository.java
+   A /trunk/src/main/java/edu/unsa/sigitlab/repository/UsuarioRepository.java
+   A /trunk/src/main/resources
+   A /trunk/src/main/resources/application.properties
+
+[RF-02,RF-09][DESARROLLO] r2: Modelo JPA, repositorios H2 archivo y configuracion Maven
+------------------------------------------------------------------------
+r1 | Jeremy | 2026-12-01 20:38:04 -0500 (mar, 01 Dic. 2026) | 1 line
+Changed paths:
+   A /branches
+   A /tags
+   A /trunk
+
+[G05][CONFIGURACION] r1: Estructura inicial trunk, branches y tags
+------------------------------------------------------------------------

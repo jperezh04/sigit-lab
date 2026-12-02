@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Incidencias | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="page-header">
+        <div class="page-header-copy">
+            <h1 id="main-content" tabindex="-1"
+                th:text="${esTecnico ? 'Bandeja General de Incidencias' : 'Mis Incidencias Registradas'}">Incidencias</h1>
+            <p class="page-subtitle" th:text="${esTecnico
+                ? 'Cola operativa completa ordenada por fecha de registro. Priorice tickets con criticidad ALTA.'
+                : 'Historial privado de tus incidencias reportadas (RN-01 / RF-05).'}"></p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/incidencias/nueva}" id="btn-nueva-incidencia" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Registrar incidencia</span>
+            </a>
+        </div>
+    </div>
+
+    <section class="panel">
+        <search>
+            <div class="filter-toolbar" data-filter-table="tabla-incidencias" role="group" aria-label="Filtros de incidencias">
+                <div class="filter-field filter-field-search">
+                    <label for="filtro-inc-q">Buscar codigo, equipo o solicitante</label>
+                    <input type="search" id="filtro-inc-q" data-filter-search
+                           autocorrect="off" autocapitalize="none" spellcheck="false"
+                           placeholder="Ej. INC-2026, SW-LB-01, solicitante1...">
+                </div>
+                <div class="filter-field">
+                    <label for="filtro-inc-estado">Estado</label>
+                    <select id="filtro-inc-estado" data-filter-key="estado">
+                        <option value="">Todos los estados</option>
+                        <option th:each="est : ${estados}" th:value="${est}" th:text="${est}"></option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="filtro-inc-prioridad">Prioridad</label>
+                    <select id="filtro-inc-prioridad" data-filter-key="prioridad">
+                        <option value="">Todas las prioridades</option>
+                        <option th:each="pri : ${prioridades}" th:value="${pri}" th:text="${pri}"></option>
+                    </select>
+                </div>
+                <div class="filter-field">
+                    <label for="filtro-inc-cat">Categoria</label>
+                    <select id="filtro-inc-cat" data-filter-key="categoria">
+                        <option value="">Todas las categorias</option>
+                        <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat}"></option>
+                    </select>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" data-filter-clear>Limpiar</button>
+            </div>
+        </search>
+
+        <div class="filter-summary">
+            <span id="tabla-incidencias-count" class="tabular" role="status" aria-live="polite"
+                  th:text="${'Mostrando ' + #lists.size(incidencias) + ' de ' + #lists.size(incidencias) + ' registros'}"></span>
+            <span class="tabular">
+                Activas: <strong th:text="${totalAbiertas}">0</strong> · Alta prioridad abierta: <strong th:text="${totalAlta}">0</strong>
+            </span>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-incidencias" class="table-wrapper table-stack">
+            <table id="tabla-incidencias">
+                <caption id="cap-incidencias" class="visually-hidden">Listado de incidencias tecnologicas</caption>
+                <thead>
+                <tr>
+                    <th scope="col"><button type="button" class="sort-btn">Codigo</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Equipo</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Solicitante</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Categoria / Impacto</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Prioridad</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Estado</button></th>
+                    <th scope="col"><button type="button" class="sort-btn">Fecha Registro</button></th>
+                    <th scope="col">Detalle</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(incidencias)}">
+                    <td colspan="8" class="empty-state">
+                        <strong>No existen incidencias para mostrar</strong>
+                        Usa el boton "Registrar incidencia" para reportar una falla tecnologica.
+                    </td>
+                </tr>
+                <tr th:each="inc : ${incidencias}"
+                    data-row="true"
+                    th:attr="data-estado=${inc.estado},
+                             data-prioridad=${inc.prioridad},
+                             data-categoria=${inc.categoria},
+                             data-search=${inc.codigo + ' ' + inc.equipo.codigo + ' ' + inc.equipo.nombre + ' ' + inc.equipo.laboratorio.codigo + ' ' + inc.solicitante.username + ' ' + inc.categoria + ' ' + inc.descripcion}">
+                    <th scope="row" class="mono" th:text="${inc.codigo}"></th>
+                    <td data-label="Equipo">
+                        <span class="mono" th:text="${inc.equipo.codigo}"></span>
+                        <span class="hint" th:text="${' · ' + inc.equipo.laboratorio.codigo}"></span>
+                    </td>
+                    <td data-label="Solicitante" class="mono" th:text="${inc.solicitante.username}"></td>
+                    <td data-label="Categoria / Impacto" th:text="${inc.categoria + ' / ' + inc.impacto}"></td>
+                    <td data-label="Prioridad" th:attr="data-sort-value=${inc.prioridad.name() == 'ALTA' ? '1' : (inc.prioridad.name() == 'MEDIA' ? '2' : '3')}">
+                        <span class="badge" th:classappend="'badge-' + ${inc.prioridad}" th:text="${inc.prioridad}"></span>
+                    </td>
+                    <td data-label="Estado">
+                        <span class="badge" th:classappend="'badge-' + ${inc.estado}" th:text="${inc.estado}"></span>
+                    </td>
+                    <td data-label="Fecha Registro" class="mono tabular"
+                        th:attr="data-sort-value=${#temporals.format(inc.fechaRegistro, 'yyyyMMddHHmmss')}"
+                        th:text="${#temporals.format(inc.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></td>
+                    <td data-label="Detalle">
+                        <a th:href="@{'/incidencias/' + ${inc.id}}" class="btn btn-secondary btn-sm"
+                           th:aria-label="${'Abrir ticket ' + inc.codigo}">Abrir</a>
+                    </td>
+                </tr>
+                <tr id="tabla-incidencias-empty-filter" hidden>
+                    <td colspan="8" class="empty-state">
+                        <strong>Ninguna incidencia coincide con los filtros actuales</strong>
+                        Limpie los filtros para ver todos los tickets disponibles.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IncidenciaController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.controller</a> &gt; <span class="el_source">IncidenciaController.java</span></div><h1>IncidenciaController.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.controller;
+
+import edu.unsa.sigitlab.model.*;
+import edu.unsa.sigitlab.repository.UsuarioRepository;
+import edu.unsa.sigitlab.service.AnomaliaService;
+import edu.unsa.sigitlab.service.EquipoService;
+import edu.unsa.sigitlab.service.IncidenciaService;
+import edu.unsa.sigitlab.service.PrioridadService;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+
+/**
+ * RF-03, RF-04, RF-05, RF-06, RF-07, RF-08: Flujo web de gestion de incidencias.
+ */
+@Controller
+@RequestMapping(&quot;/incidencias&quot;)
+public class IncidenciaController {
+
+    private final IncidenciaService incidenciaService;
+    private final EquipoService equipoService;
+    private final PrioridadService prioridadService;
+    private final UsuarioRepository usuarioRepository;
+    private final AnomaliaService anomaliaService;
+
+    public IncidenciaController(IncidenciaService incidenciaService,
+                                EquipoService equipoService,
+                                PrioridadService prioridadService,
+                                UsuarioRepository usuarioRepository,
+<span class="fc" id="L34">                                AnomaliaService anomaliaService) {</span>
+<span class="fc" id="L35">        this.incidenciaService = incidenciaService;</span>
+<span class="fc" id="L36">        this.equipoService = equipoService;</span>
+<span class="fc" id="L37">        this.prioridadService = prioridadService;</span>
+<span class="fc" id="L38">        this.usuarioRepository = usuarioRepository;</span>
+<span class="fc" id="L39">        this.anomaliaService = anomaliaService;</span>
+<span class="fc" id="L40">    }</span>
+
+    @GetMapping
+    public String listar(Authentication authentication, Model model) {
+<span class="fc" id="L44">        List&lt;Incidencia&gt; incidencias = incidenciaService.listarParaUsuario(authentication.getName());</span>
+<span class="fc" id="L45">        model.addAttribute(&quot;incidencias&quot;, incidencias);</span>
+<span class="fc" id="L46">        model.addAttribute(&quot;estados&quot;, EstadoIncidencia.values());</span>
+<span class="fc" id="L47">        model.addAttribute(&quot;prioridades&quot;, PrioridadIncidencia.values());</span>
+<span class="fc" id="L48">        model.addAttribute(&quot;categorias&quot;, CategoriaIncidencia.values());</span>
+<span class="fc" id="L49">        model.addAttribute(&quot;totalAbiertas&quot;, incidencias.stream()</span>
+<span class="pc bpc" id="L50" title="1 of 4 branches missed.">                .filter(i -&gt; i.getEstado() != EstadoIncidencia.CERRADA &amp;&amp; i.getEstado() != EstadoIncidencia.RESUELTA)</span>
+<span class="fc" id="L51">                .count());</span>
+<span class="fc" id="L52">        model.addAttribute(&quot;totalAlta&quot;, incidencias.stream()</span>
+<span class="fc bfc" id="L53" title="All 4 branches covered.">                .filter(i -&gt; i.getPrioridad() == PrioridadIncidencia.ALTA &amp;&amp; i.getEstado() != EstadoIncidencia.CERRADA)</span>
+<span class="fc" id="L54">                .count());</span>
+<span class="fc" id="L55">        return &quot;incidencias/lista&quot;;</span>
+    }
+
+    @GetMapping(&quot;/nueva&quot;)
+    public String formularioNueva(@RequestParam(required = false) Long equipoId, Model model) {
+<span class="fc" id="L60">        model.addAttribute(&quot;equipos&quot;, equipoService.listarEquipos());</span>
+<span class="fc" id="L61">        model.addAttribute(&quot;equipoPreseleccionado&quot;, equipoId);</span>
+<span class="fc" id="L62">        model.addAttribute(&quot;categorias&quot;, CategoriaIncidencia.values());</span>
+<span class="fc" id="L63">        model.addAttribute(&quot;impactos&quot;, NivelImpacto.values());</span>
+<span class="fc" id="L64">        model.addAttribute(&quot;tablaPrioridad&quot;, prioridadService.obtenerTablaDecision());</span>
+<span class="fc" id="L65">        model.addAttribute(&quot;versionReglas&quot;, PrioridadService.VERSION_REGLAS);</span>
+<span class="fc" id="L66">        return &quot;incidencias/nueva&quot;;</span>
+    }
+
+    @PostMapping(&quot;/nueva&quot;)
+    public String registrar(@RequestParam(required = false) Long equipoId,
+                            @RequestParam(required = false) CategoriaIncidencia categoria,
+                            @RequestParam(required = false) NivelImpacto impacto,
+                            @RequestParam(required = false) String descripcion,
+                            Authentication authentication,
+                            RedirectAttributes redirectAttributes) {
+        try {
+<span class="nc" id="L77">            Incidencia creada = incidenciaService.registrarIncidencia(</span>
+<span class="nc" id="L78">                    equipoId, categoria, impacto, descripcion, authentication.getName());</span>
+<span class="nc" id="L79">            redirectAttributes.addFlashAttribute(&quot;mensajeExito&quot;,</span>
+<span class="nc" id="L80">                    &quot;Incidencia &quot; + creada.getCodigo() + &quot; registrada con prioridad &quot; + creada.getPrioridad() + &quot;.&quot;);</span>
+<span class="nc" id="L81">            return &quot;redirect:/incidencias/&quot; + creada.getId();</span>
+<span class="nc" id="L82">        } catch (IllegalArgumentException ex) {</span>
+<span class="nc" id="L83">            redirectAttributes.addFlashAttribute(&quot;mensajeError&quot;, ex.getMessage());</span>
+<span class="nc" id="L84">            return &quot;redirect:/incidencias/nueva&quot;;</span>
+        }
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public String detalle(@PathVariable Long id, Authentication authentication, Model model) {
+<span class="fc" id="L90">        Incidencia incidencia = incidenciaService.obtenerDetalleAutorizado(id, authentication.getName());</span>
+<span class="fc" id="L91">        model.addAttribute(&quot;incidencia&quot;, incidencia);</span>
+<span class="fc" id="L92">        model.addAttribute(&quot;historial&quot;, incidenciaService.obtenerHistorial(id));</span>
+<span class="fc" id="L93">        model.addAttribute(&quot;tecnicos&quot;, usuarioRepository.findByRolAndActivoTrue(RolUsuario.TECNICO));</span>
+<span class="fc" id="L94">        model.addAttribute(&quot;estadosCiclo&quot;, EstadoIncidencia.values());</span>
+<span class="fc" id="L95">        model.addAttribute(&quot;estadoSla&quot;, anomaliaService.evaluarSla(incidencia));</span>
+<span class="fc" id="L96">        model.addAttribute(&quot;solucionesPrevias&quot;, incidenciaService.obtenerSolucionesPrevias(incidencia));</span>
+<span class="fc" id="L97">        return &quot;incidencias/detalle&quot;;</span>
+    }
+
+    @PostMapping(&quot;/{id}/tomar-atender&quot;)
+    public String tomarYAtender(@PathVariable Long id,
+                                Authentication authentication,
+                                RedirectAttributes redirectAttributes) {
+        try {
+<span class="nc" id="L105">            incidenciaService.tomarYAtender(id, authentication.getName());</span>
+<span class="nc" id="L106">            redirectAttributes.addFlashAttribute(&quot;mensajeExito&quot;,</span>
+                    &quot;Incidencia asignada y pasada a EN_ATENCION en un paso (ambas transiciones auditadas en RN-03).&quot;);
+<span class="nc" id="L108">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L109">            redirectAttributes.addFlashAttribute(&quot;mensajeError&quot;, ex.getMessage());</span>
+<span class="nc" id="L110">        }</span>
+<span class="nc" id="L111">        return &quot;redirect:/incidencias/&quot; + id;</span>
+    }
+
+    @PostMapping(&quot;/{id}/asignar&quot;)
+    public String asignar(@PathVariable Long id,
+                          @RequestParam(required = false) Long tecnicoId,
+                          Authentication authentication,
+                          RedirectAttributes redirectAttributes) {
+        try {
+<span class="nc" id="L120">            incidenciaService.asignarTecnico(id, tecnicoId, authentication.getName());</span>
+<span class="nc" id="L121">            redirectAttributes.addFlashAttribute(&quot;mensajeExito&quot;, &quot;Incidencia asignada correctamente.&quot;);</span>
+<span class="nc" id="L122">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L123">            redirectAttributes.addFlashAttribute(&quot;mensajeError&quot;, ex.getMessage());</span>
+<span class="nc" id="L124">        }</span>
+<span class="nc" id="L125">        return &quot;redirect:/incidencias/&quot; + id;</span>
+    }
+
+    @PostMapping(&quot;/{id}/atender&quot;)
+    public String atender(@PathVariable Long id,
+                          Authentication authentication,
+                          RedirectAttributes redirectAttributes) {
+        try {
+<span class="nc" id="L133">            incidenciaService.iniciarAtencion(id, authentication.getName());</span>
+<span class="nc" id="L134">            redirectAttributes.addFlashAttribute(&quot;mensajeExito&quot;, &quot;Atencion iniciada.&quot;);</span>
+<span class="nc" id="L135">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L136">            redirectAttributes.addFlashAttribute(&quot;mensajeError&quot;, ex.getMessage());</span>
+<span class="nc" id="L137">        }</span>
+<span class="nc" id="L138">        return &quot;redirect:/incidencias/&quot; + id;</span>
+    }
+
+    @PostMapping(&quot;/{id}/resolver&quot;)
+    public String resolver(@PathVariable Long id,
+                           @RequestParam(required = false) String solucion,
+                           Authentication authentication,
+                           RedirectAttributes redirectAttributes) {
+        try {
+<span class="nc" id="L147">            incidenciaService.registrarSolucion(id, solucion, authentication.getName());</span>
+<span class="nc" id="L148">            redirectAttributes.addFlashAttribute(&quot;mensajeExito&quot;, &quot;Solucion registrada. Incidencia RESUELTA.&quot;);</span>
+<span class="nc" id="L149">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L150">            redirectAttributes.addFlashAttribute(&quot;mensajeError&quot;, ex.getMessage());</span>
+<span class="nc" id="L151">        }</span>
+<span class="nc" id="L152">        return &quot;redirect:/incidencias/&quot; + id;</span>
+    }
+
+    @PostMapping(&quot;/{id}/cerrar&quot;)
+    public String cerrar(@PathVariable Long id,
+                         Authentication authentication,
+                         RedirectAttributes redirectAttributes) {
+        try {
+<span class="nc" id="L160">            incidenciaService.cerrarIncidencia(id, authentication.getName());</span>
+<span class="nc" id="L161">            redirectAttributes.addFlashAttribute(&quot;mensajeExito&quot;, &quot;Incidencia CERRADA satisfactoriamente.&quot;);</span>
+<span class="nc" id="L162">        } catch (RuntimeException ex) {</span>
+<span class="nc" id="L163">            redirectAttributes.addFlashAttribute(&quot;mensajeError&quot;, ex.getMessage());</span>
+<span class="nc" id="L164">        }</span>
+<span class="nc" id="L165">        return &quot;redirect:/incidencias/&quot; + id;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

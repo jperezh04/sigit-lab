@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Registrar Incidencia | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="page-header">
+        <div class="page-header-copy">
+            <h1 id="main-content" tabindex="-1">Registrar Incidencia Tecnologica</h1>
+            <p class="page-subtitle">Complete los datos del equipo afectado y los sintomas observables. El sistema asigna prioridad determinista de forma automatica (RF-03 / RF-04 / RF-07).</p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/incidencias}" class="btn btn-secondary btn-sm">Volver a incidencias</a>
+        </div>
+    </div>
+
+    <div class="new-incident-layout">
+        <section class="panel" aria-labelledby="form-inc-title">
+            <h2 id="form-inc-title">Datos del reporte</h2>
+            <form th:action="@{/incidencias/nueva}" method="post" aria-labelledby="form-inc-title" data-prevent-double-submit>
+                <div class="form-group">
+                    <label for="equipoId">Equipo afectado <span class="req-star" aria-hidden="true">*</span></label>
+                    <select id="equipoId" name="equipoId" required aria-describedby="equipo-help">
+                        <option value="">Seleccione un equipo del catalogo</option>
+                        <option th:each="item : ${equipos}"
+                                th:value="${item.id}"
+                                th:selected="${equipoPreseleccionado != null and equipoPreseleccionado == item.id}"
+                                th:text="${item.codigo + ' - ' + item.nombre + ' (' + item.laboratorio.codigo + ' · ' + item.estadoOperativo + ')'}"></option>
+                    </select>
+                    <span id="equipo-help" class="hint">Al registrar el ticket, el equipo cambiara automaticamente a estado CON_INCIDENCIA.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoria">Categoria de falla <span class="req-star" aria-hidden="true">*</span></label>
+                    <select id="categoria" name="categoria" required aria-describedby="categoria-help">
+                        <option value="">Seleccione categoria</option>
+                        <option th:each="cat : ${categorias}" th:value="${cat}" th:text="${cat}"></option>
+                    </select>
+                    <span id="categoria-help" class="hint">La combinacion Categoria x Impacto define la prioridad sin criterios subjetivos.</span>
+                </div>
+
+                <fieldset class="radio-fieldset">
+                    <legend>Nivel de impacto operativo <span class="req-star" aria-hidden="true">*</span></legend>
+                    <div class="radio-grid">
+                        <div class="radio-option" th:each="imp : ${impactos}">
+                            <input type="radio" th:id="'impacto-' + ${imp}" name="impacto" th:value="${imp}" required>
+                            <label th:for="'impacto-' + ${imp}" th:text="${imp}"></label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div class="form-group">
+                    <label for="descripcion">Descripcion detallada del problema <span class="req-star" aria-hidden="true">*</span></label>
+                    <span id="desc-help" class="hint">Minimo 10 caracteres. Indique sintomas observables, mensajes de error y si impide el desarrollo de la sesion.</span>
+                    <textarea id="descripcion" name="descripcion" required minlength="10" maxlength="800"
+                              aria-describedby="desc-help"
+                              data-char-counter="desc-counter"
+                              placeholder="Ej. Al encender la estacion PC-LA-02, el monitor no recibe senal y se escuchan pitidos continuos..."></textarea>
+                    <div id="desc-counter" class="char-counter" aria-live="off">0 / 800 caracteres</div>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                    <button type="submit" id="btn-registrar-incidencia" class="btn btn-primary">Registrar incidencia</button>
+                    <a th:href="@{/incidencias}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="panel" aria-labelledby="titulo-matriz-prioridad">
+            <div class="panel-header">
+                <h2 id="titulo-matriz-prioridad">Matriz de Prioridad</h2>
+                <span class="badge badge-REGISTRADA mono" th:text="${'Reglas ' + (versionReglas != null ? versionReglas : 'v1.0')}">Reglas v1.0</span>
+            </div>
+
+            <div class="priority-preview-box" role="status" aria-live="polite">
+                <div>
+                    <div style="font-size: 0.8rem; font-weight: 700; color: var(--ink-secondary);">Prioridad estimada</div>
+                    <div id="priority-preview-reason" class="hint" style="margin-block-start: 0.2rem;">
+                        Seleccione categoria e impacto para calcular prioridad v1.0.
+                    </div>
+                </div>
+                <span id="priority-preview-badge" class="badge badge-REGISTRADA">Pendiente</span>
+            </div>
+
+            <div tabindex="0" role="region" aria-labelledby="cap-matriz" class="table-wrapper">
+                <table class="matrix-table">
+                    <caption id="cap-matriz">Tabla determinista 4x3 (RF-07 / RN-05)</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Categoria</th>
+                        <th scope="col">ALTO</th>
+                        <th scope="col">MEDIO</th>
+                        <th scope="col">BAJO</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="entry : ${tablaPrioridad}">
+                        <th scope="row" class="mono" th:text="${entry.key}"></th>
+                        <td class="matrix-cell" th:attr="data-cat=${entry.key},data-imp='ALTO'">
+                            <span class="badge" th:classappend="'badge-' + ${entry.value.get(T(edu.unsa.sigitlab.model.NivelImpacto).ALTO)}"
+                                  th:text="${entry.value.get(T(edu.unsa.sigitlab.model.NivelImpacto).ALTO)}"></span>
+                        </td>
+                        <td class="matrix-cell" th:attr="data-cat=${entry.key},data-imp='MEDIO'">
+                            <span class="badge" th:classappend="'badge-' + ${entry.value.get(T(edu.unsa.sigitlab.model.NivelImpacto).MEDIO)}"
+                                  th:text="${entry.value.get(T(edu.unsa.sigitlab.model.NivelImpacto).MEDIO)}"></span>
+                        </td>
+                        <td class="matrix-cell" th:attr="data-cat=${entry.key},data-imp='BAJO'">
+                            <span class="badge" th:classappend="'badge-' + ${entry.value.get(T(edu.unsa.sigitlab.model.NivelImpacto).BAJO)}"
+                                  th:text="${entry.value.get(T(edu.unsa.sigitlab.model.NivelImpacto).BAJO)}"></span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="hint" style="margin: 0.85rem 0 0;">
+                <strong>Excepcion SC-01:</strong> las fallas de categoria <code class="mono">RED</code> con impacto <code class="mono">MEDIO</code> se elevan automaticamente a <strong>ALTA</strong> por afectar conectividad compartida del laboratorio.
+            </p>
+        </aside>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Acceso Restringido (403) | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container container-narrow">
+    <section class="panel" style="margin-block-start: 1.5rem;">
+        <div class="panel-header">
+            <h1 id="main-content" tabindex="-1">Acceso restringido por politica de roles</h1>
+            <span class="badge badge-ALTA mono">HTTP 403</span>
+        </div>
+        <p class="page-subtitle" style="margin-block-end: 1.25rem;">
+            Su cuenta actual no dispone de permisos para acceder a esta operacion. En SIGIT-Lab las funciones de alta de equipos, atencion tecnica, cierre de tickets y reportes de recurrencia estan restringidas al rol <strong>TECNICO</strong> (RNF-02 / CTRL-01), y los solicitantes solo pueden consultar sus propias incidencias (RN-01).
+        </p>
+        <div class="page-actions">
+            <a th:href="@{/}" class="btn btn-primary">Volver al panel principal</a>
+            <a th:href="@{/incidencias}" class="btn btn-secondary">Ir a mis incidencias</a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

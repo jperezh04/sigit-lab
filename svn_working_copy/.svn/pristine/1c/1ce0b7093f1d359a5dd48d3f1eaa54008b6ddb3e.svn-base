@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Shared Head Assets -->
+<th:block th:fragment="head-assets">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" th:href="@{/favicon.svg}">
+    <link rel="stylesheet" th:href="@{/css/sigitlab.css}">
+    <script th:src="@{/js/sigitlab.js}" defer></script>
+</th:block>
+
+<!-- Institutional Navigation Bar (modern-web-guidance: navbar + aria-current="page") -->
+<header th:fragment="navbar" class="site-header">
+    <a href="#main-content" class="skip-link visually-hidden">Saltar al contenido principal</a>
+    <div class="header-inner">
+        <a class="site-logo" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="12" rx="2"/>
+                    <path d="M8 20h8M12 16v4"/>
+                </svg>
+            </span>
+            <span>SIGIT-Lab</span>
+            <span class="brand-sub">UNSA · Laboratorios</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Principal">
+            <button class="menu-button"
+                    type="button"
+                    popovertarget="site-menu"
+                    popovertargetaction="toggle"
+                    aria-controls="site-menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <span>Menu</span>
+            </button>
+
+            <ul id="site-menu" class="site-menu" popover="auto">
+                <li>
+                    <a th:href="@{/}" id="nav-dashboard"
+                       th:attr="aria-current=${rutaActual == '/' ? 'page' : null}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="3" width="7" height="9" rx="1"/>
+                            <rect x="14" y="3" width="7" height="5" rx="1"/>
+                            <rect x="14" y="12" width="7" height="9" rx="1"/>
+                            <rect x="3" y="16" width="7" height="5" rx="1"/>
+                        </svg>
+                        <span>Panel</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/equipos}" id="nav-equipos"
+                       th:attr="aria-current=${rutaActual != null and #strings.startsWith(rutaActual, '/equipos') ? 'page' : null}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <path d="M8 21h8M12 17v4"/>
+                        </svg>
+                        <span>Equipos</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/incidencias}" id="nav-incidencias"
+                       th:attr="aria-current=${rutaActual != null and #strings.startsWith(rutaActual, '/incidencias') and rutaActual != '/incidencias/nueva' ? 'page' : null}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <path d="M14 2v6h6M8 13h8M8 17h5"/>
+                        </svg>
+                        <span>Incidencias</span>
+                    </a>
+                </li>
+                <li>
+                    <a th:href="@{/incidencias/nueva}" id="nav-nueva-incidencia"
+                       th:attr="aria-current=${rutaActual == '/incidencias/nueva' ? 'page' : null}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M12 8v8M8 12h8"/>
+                        </svg>
+                        <span>Reportar</span>
+                    </a>
+                </li>
+                <li th:if="${esTecnico}">
+                    <a th:href="@{/reportes/recurrencia}" id="nav-reportes"
+                       th:attr="aria-current=${rutaActual != null and #strings.startsWith(rutaActual, '/reportes/recurrencia') ? 'page' : null}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 3v18h18"/>
+                            <path d="M7 15v2M12 11v6M17 7v10"/>
+                        </svg>
+                        <span>Recurrencia</span>
+                    </a>
+                </li>
+                <li th:if="${esTecnico}">
+                    <a th:href="@{/reportes/salud}" id="nav-salud"
+                       th:attr="aria-current=${rutaActual != null and #strings.startsWith(rutaActual, '/reportes/salud') ? 'page' : null}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                        <span>Salud</span>
+                        <span id="nav-alert-badge" class="nav-alert-pill" hidden aria-live="polite">0</span>
+                    </a>
+                </li>
+
+                <li class="nav-sep" role="presentation"></li>
+
+                <li th:if="${usuarioActual != null}">
+                    <div class="nav-user-block">
+                        <span th:text="${nombreCompletoActual != null ? nombreCompletoActual : usuarioActual}">Usuario</span>
+                        <span class="role-chip" th:classappend="${esTecnico ? ' role-chip-tec' : ''}"
+                              th:text="${esTecnico ? 'TECNICO' : 'SOLICITANTE'}">ROL</span>
+                    </div>
+                </li>
+
+                <li>
+                    <div class="nav-actions-group">
+                        <button type="button" id="btn-theme-toggle" class="btn-shell" aria-pressed="false" aria-label="Alternar tema claro u oscuro">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="4"/>
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                            </svg>
+                            <span class="theme-label">Oscuro</span>
+                        </button>
+                        <form th:action="@{/logout}" method="post" style="margin: 0;">
+                            <button type="submit" id="btn-logout" class="btn-shell">Salir</button>
+                        </form>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</header>
+
+<!-- Feedback Alerts -->
+<div th:fragment="alerts">
+    <div th:if="${mensajeExito}" class="alert alert-success" role="status" aria-live="polite">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span th:text="${mensajeExito}"></span>
+    </div>
+    <div th:if="${mensajeError}" class="alert alert-error" role="alert" aria-live="assertive">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v4M12 16h.01"/>
+        </svg>
+        <span th:text="${mensajeError}"></span>
+    </div>
+</div>
+
+<!-- Institutional Footer -->
+<footer th:fragment="footer" class="site-footer">
+    <div class="footer-inner">
+        <span><strong>SIGIT-Lab</strong> · Universidad Nacional de San Agustin de Arequipa (Calidad de Software)</span>
+        <span class="mono">H2 Archivo Persistente (RNF-03) · Matriz Prioridad v1.0 · RBAC Activo</span>
+    </div>
+</footer>
+
+</body>
+</html>

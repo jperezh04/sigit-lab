@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DataInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.config</a> &gt; <span class="el_source">DataInitializer.java</span></div><h1>DataInitializer.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.config;
+
+import edu.unsa.sigitlab.model.*;
+import edu.unsa.sigitlab.repository.EquipoRepository;
+import edu.unsa.sigitlab.repository.HistorialEstadoRepository;
+import edu.unsa.sigitlab.repository.IncidenciaRepository;
+import edu.unsa.sigitlab.repository.LaboratorioRepository;
+import edu.unsa.sigitlab.repository.UsuarioRepository;
+import edu.unsa.sigitlab.service.IncidenciaService;
+import edu.unsa.sigitlab.service.PrioridadService;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.time.LocalDateTime;
+
+/**
+ * Carga inicial idempotente de datos ficticios de demostracion para el escenario academico.
+ * Solo inserta registros cuando la BD en archivo esta vacia para preservar RNF-03 entre reinicios.
+ */
+@Configuration
+<span class="fc" id="L23">public class DataInitializer {</span>
+
+    @Bean
+    CommandLineRunner cargarDatosDemo(UsuarioRepository usuarioRepository,
+                                      LaboratorioRepository laboratorioRepository,
+                                      EquipoRepository equipoRepository,
+                                      IncidenciaRepository incidenciaRepository,
+                                      HistorialEstadoRepository historialRepository,
+                                      IncidenciaService incidenciaService,
+                                      PrioridadService prioridadService,
+                                      PasswordEncoder passwordEncoder) {
+<span class="fc" id="L34">        return args -&gt; {</span>
+<span class="pc bpc" id="L35" title="1 of 2 branches missed.">            if (usuarioRepository.count() &gt; 0) {</span>
+<span class="nc" id="L36">                return;</span>
+            }
+
+<span class="fc" id="L39">            Usuario sol1 = usuarioRepository.save(new Usuario(</span>
+<span class="fc" id="L40">                    &quot;solicitante1&quot;, passwordEncoder.encode(&quot;Solicitante123!&quot;),</span>
+                    &quot;Estudiante Demo A&quot;, RolUsuario.SOLICITANTE));
+<span class="fc" id="L42">            Usuario sol2 = usuarioRepository.save(new Usuario(</span>
+<span class="fc" id="L43">                    &quot;solicitante2&quot;, passwordEncoder.encode(&quot;Solicitante123!&quot;),</span>
+                    &quot;Estudiante Demo B&quot;, RolUsuario.SOLICITANTE));
+<span class="fc" id="L45">            Usuario tec1 = usuarioRepository.save(new Usuario(</span>
+<span class="fc" id="L46">                    &quot;tecnico1&quot;, passwordEncoder.encode(&quot;Tecnico123!&quot;),</span>
+                    &quot;Tecnico Encargado Lab&quot;, RolUsuario.TECNICO));
+
+<span class="fc" id="L49">            Laboratorio labA = laboratorioRepository.save(</span>
+                    new Laboratorio(&quot;LAB-A&quot;, &quot;Laboratorio de Desarrollo&quot;, &quot;Pabellon Sistemas - Piso 2&quot;));
+<span class="fc" id="L51">            Laboratorio labB = laboratorioRepository.save(</span>
+                    new Laboratorio(&quot;LAB-B&quot;, &quot;Laboratorio de Redes&quot;, &quot;Pabellon Sistemas - Piso 3&quot;));
+
+<span class="fc" id="L54">            Equipo pcA1 = equipoRepository.save(</span>
+                    new Equipo(&quot;PC-LA-01&quot;, &quot;Estacion Trabajo 01&quot;, &quot;PC&quot;, EstadoEquipo.OPERATIVO, labA));
+<span class="fc" id="L56">            Equipo pcA2 = equipoRepository.save(</span>
+                    new Equipo(&quot;PC-LA-02&quot;, &quot;Estacion Trabajo 02&quot;, &quot;PC&quot;, EstadoEquipo.OPERATIVO, labA));
+<span class="fc" id="L58">            Equipo swB1 = equipoRepository.save(</span>
+                    new Equipo(&quot;SW-LB-01&quot;, &quot;Switch Capa 2 Cisco&quot;, &quot;SWITCH&quot;, EstadoEquipo.OPERATIVO, labB));
+<span class="fc" id="L60">            Equipo pcB1 = equipoRepository.save(</span>
+                    new Equipo(&quot;PC-LB-01&quot;, &quot;Estacion Redes 01&quot;, &quot;PC&quot;, EstadoEquipo.OPERATIVO, labB));
+<span class="fc" id="L62">            Equipo prA1 = equipoRepository.save(</span>
+                    new Equipo(&quot;PR-LA-01&quot;, &quot;Proyector Multimedia&quot;, &quot;PROYECTOR&quot;, EstadoEquipo.OPERATIVO, labA));
+
+            // Tickets base ID 1..3 preservados para pruebas de propiedad (RN-01 / SigitLabIntegrationWebTest)
+<span class="fc" id="L66">            Incidencia inc1 = incidenciaService.registrarIncidencia(</span>
+<span class="fc" id="L67">                    pcA1.getId(), CategoriaIncidencia.HARDWARE, NivelImpacto.ALTO,</span>
+                    &quot;La fuente de poder de la estacion PC-LA-01 no enciende al presionar el boton.&quot;,
+<span class="fc" id="L69">                    sol1.getUsername());</span>
+<span class="fc" id="L70">            incidenciaService.asignarTecnico(inc1.getId(), tec1.getId(), tec1.getUsername());</span>
+<span class="fc" id="L71">            incidenciaService.iniciarAtencion(inc1.getId(), tec1.getUsername());</span>
+<span class="fc" id="L72">            incidenciaService.registrarSolucion(inc1.getId(),</span>
+<span class="fc" id="L73">                    &quot;Se reemplazo el cable de alimentacion y se verifico voltaje en toma.&quot;, tec1.getUsername());</span>
+<span class="fc" id="L74">            incidenciaService.cerrarIncidencia(inc1.getId(), tec1.getUsername());</span>
+
+<span class="fc" id="L76">            incidenciaService.registrarIncidencia(</span>
+<span class="fc" id="L77">                    swB1.getId(), CategoriaIncidencia.RED, NivelImpacto.MEDIO,</span>
+                    &quot;Perdida intermitente de enlaces Ethernet en puertos 5 al 8 del switch.&quot;,
+<span class="fc" id="L79">                    sol1.getUsername());</span>
+
+<span class="fc" id="L81">            incidenciaService.registrarIncidencia(</span>
+<span class="fc" id="L82">                    pcA2.getId(), CategoriaIncidencia.SOFTWARE, NivelImpacto.BAJO,</span>
+                    &quot;El entorno IDE solicita actualizacion de JDK para compilar proyectos.&quot;,
+<span class="fc" id="L84">                    sol2.getUsername());</span>
+
+            // Historico ficticio de meses anteriores (SC-04) para visualizar tendencia mensual de salud
+<span class="fc" id="L87">            LocalDateTime ahora = LocalDateTime.now();</span>
+<span class="fc" id="L88">            crearHistoricoCerrado(incidenciaRepository, historialRepository, prioridadService,</span>
+                    &quot;INC-2026-0901&quot;, pcA1, sol1, tec1, CategoriaIncidencia.SOFTWARE, NivelImpacto.BAJO,
+                    &quot;Actualizacion pendiente de driver de video en PC-LA-01.&quot;,
+                    &quot;Se reinstalo controlador grafico oficial y se valido resolucion.&quot;,
+<span class="fc" id="L92">                    ahora.minusMonths(3).withDayOfMonth(10), 2);</span>
+
+<span class="fc" id="L94">            crearHistoricoCerrado(incidenciaRepository, historialRepository, prioridadService,</span>
+                    &quot;INC-2026-1001&quot;, swB1, sol2, tec1, CategoriaIncidencia.RED, NivelImpacto.MEDIO,
+                    &quot;Latencia elevada en troncales del laboratorio de redes.&quot;,
+                    &quot;Se ajusto configuracion de puerto trunk y se limpio cache ARP.&quot;,
+<span class="fc" id="L98">                    ahora.minusMonths(2).withDayOfMonth(14), 3);</span>
+
+<span class="fc" id="L100">            crearHistoricoCerrado(incidenciaRepository, historialRepository, prioridadService,</span>
+                    &quot;INC-2026-1101&quot;, swB1, sol1, tec1, CategoriaIncidencia.RED, NivelImpacto.ALTO,
+                    &quot;Corte temporal de conectividad en puertos 1 al 4 del switch Cisco.&quot;,
+                    &quot;Se reinicio modulo PoE y se cambio patch cord principal.&quot;,
+<span class="fc" id="L104">                    ahora.minusMonths(1).withDayOfMonth(8), 2);</span>
+
+<span class="fc" id="L106">            crearHistoricoCerrado(incidenciaRepository, historialRepository, prioridadService,</span>
+                    &quot;INC-2026-1102&quot;, pcB1, sol2, tec1, CategoriaIncidencia.HARDWARE, NivelImpacto.MEDIO,
+                    &quot;Ruido excesivo en ventilador de gabinete PC-LB-01.&quot;,
+                    &quot;Se realizo limpieza interna de disipador y cambio de pasta termica.&quot;,
+<span class="fc" id="L110">                    ahora.minusMonths(1).withDayOfMonth(19), 5);</span>
+
+<span class="fc" id="L112">            crearHistoricoCerrado(incidenciaRepository, historialRepository, prioridadService,</span>
+                    &quot;INC-2026-1103&quot;, prA1, sol1, tec1, CategoriaIncidencia.ENERGIA_PERIFERICOS, NivelImpacto.BAJO,
+                    &quot;Cable HDMI del proyector presenta falso contacto intermitente.&quot;,
+                    &quot;Se sustituyo adaptador HDMI y se aseguro anclaje en mesa docente.&quot;,
+<span class="fc" id="L116">                    ahora.minusMonths(1).withDayOfMonth(22), 1);</span>
+<span class="fc" id="L117">        };</span>
+    }
+
+    private void crearHistoricoCerrado(IncidenciaRepository incidenciaRepository,
+                                       HistorialEstadoRepository historialRepository,
+                                       PrioridadService prioridadService,
+                                       String codigo,
+                                       Equipo equipo,
+                                       Usuario solicitante,
+                                       Usuario tecnico,
+                                       CategoriaIncidencia categoria,
+                                       NivelImpacto impacto,
+                                       String descripcion,
+                                       String solucion,
+                                       LocalDateTime fechaRegistro,
+                                       long horasResolucion) {
+<span class="fc" id="L133">        Incidencia inc = new Incidencia();</span>
+<span class="fc" id="L134">        inc.setCodigo(codigo);</span>
+<span class="fc" id="L135">        inc.setEquipo(equipo);</span>
+<span class="fc" id="L136">        inc.setSolicitante(solicitante);</span>
+<span class="fc" id="L137">        inc.setTecnicoAsignado(tecnico);</span>
+<span class="fc" id="L138">        inc.setCategoria(categoria);</span>
+<span class="fc" id="L139">        inc.setImpacto(impacto);</span>
+<span class="fc" id="L140">        inc.setPrioridad(prioridadService.calcularPrioridad(categoria, impacto));</span>
+<span class="fc" id="L141">        inc.setEstado(EstadoIncidencia.CERRADA);</span>
+<span class="fc" id="L142">        inc.setDescripcion(descripcion);</span>
+<span class="fc" id="L143">        inc.setSolucion(solucion);</span>
+<span class="fc" id="L144">        inc.setFechaRegistro(fechaRegistro);</span>
+<span class="fc" id="L145">        inc.setFechaCierre(fechaRegistro.plusHours(horasResolucion));</span>
+<span class="fc" id="L146">        Incidencia guardada = incidenciaRepository.save(inc);</span>
+
+<span class="fc" id="L148">        historialRepository.save(new HistorialEstado(</span>
+                guardada, null, EstadoIncidencia.REGISTRADA, solicitante,
+                &quot;Registro historico de demostracion&quot;, fechaRegistro));
+<span class="fc" id="L151">        historialRepository.save(new HistorialEstado(</span>
+                guardada, EstadoIncidencia.RESUELTA, EstadoIncidencia.CERRADA, tecnico,
+<span class="fc" id="L153">                &quot;Cierre historico verificado&quot;, fechaRegistro.plusHours(horasResolucion)));</span>
+<span class="fc" id="L154">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SecurityConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.security</a> &gt; <span class="el_source">SecurityConfig.java</span></div><h1>SecurityConfig.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+/**
+ * RF-01 / RNF-02 / Control MAGERIT-01:
+ * Autenticacion y control de acceso estricto basado en roles (RBAC).
+ */
+@Configuration
+@EnableWebSecurity
+<span class="fc" id="L17">public class SecurityConfig {</span>
+
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+<span class="fc" id="L21">        return new BCryptPasswordEncoder();</span>
+    }
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+<span class="fc" id="L26">        http</span>
+<span class="fc" id="L27">            .authorizeHttpRequests(auth -&gt; auth</span>
+<span class="fc" id="L28">                .requestMatchers(&quot;/login&quot;, &quot;/css/**&quot;, &quot;/js/**&quot;, &quot;/favicon.svg&quot;, &quot;/error&quot;).permitAll()</span>
+<span class="fc" id="L29">                .requestMatchers(</span>
+                        &quot;/equipos/nuevo&quot;,
+                        &quot;/equipos/*/estado&quot;,
+                        &quot;/incidencias/*/asignar&quot;,
+                        &quot;/incidencias/*/atender&quot;,
+                        &quot;/incidencias/*/tomar-atender&quot;,
+                        &quot;/incidencias/*/resolver&quot;,
+                        &quot;/incidencias/*/cerrar&quot;,
+                        &quot;/reportes/**&quot;,
+                        &quot;/api/alertas/**&quot;
+<span class="fc" id="L39">                ).hasRole(&quot;TECNICO&quot;)</span>
+<span class="fc" id="L40">                .anyRequest().authenticated()</span>
+            )
+<span class="fc" id="L42">            .formLogin(form -&gt; form</span>
+<span class="fc" id="L43">                .loginPage(&quot;/login&quot;)</span>
+<span class="fc" id="L44">                .defaultSuccessUrl(&quot;/&quot;, true)</span>
+<span class="fc" id="L45">                .failureUrl(&quot;/login?error=true&quot;)</span>
+<span class="fc" id="L46">                .permitAll()</span>
+            )
+<span class="fc" id="L48">            .logout(logout -&gt; logout</span>
+<span class="fc" id="L49">                .logoutUrl(&quot;/logout&quot;)</span>
+<span class="fc" id="L50">                .logoutSuccessUrl(&quot;/login?logout=true&quot;)</span>
+<span class="fc" id="L51">                .invalidateHttpSession(true)</span>
+<span class="fc" id="L52">                .deleteCookies(&quot;JSESSIONID&quot;)</span>
+<span class="fc" id="L53">                .permitAll()</span>
+            );
+
+<span class="fc" id="L56">        return http.build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

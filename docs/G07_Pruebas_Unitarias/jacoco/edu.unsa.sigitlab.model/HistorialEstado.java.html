@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>HistorialEstado.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.model</a> &gt; <span class="el_source">HistorialEstado.java</span></div><h1>HistorialEstado.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.model;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+/**
+ * Registro de auditoria de transiciones de estado por incidencia (RN-03).
+ */
+@Entity
+@Table(name = &quot;historial_estados&quot;)
+public class HistorialEstado {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;incidencia_id&quot;, nullable = false)
+    private Incidencia incidencia;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private EstadoIncidencia estadoAnterior;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private EstadoIncidencia estadoNuevo;
+
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
+    @JoinColumn(name = &quot;usuario_id&quot;, nullable = false)
+    private Usuario usuarioResponsable;
+
+    @Column(nullable = false, length = 300)
+    private String observacion;
+
+    @Column(nullable = false)
+    private LocalDateTime fechaCambio;
+
+<span class="fc" id="L39">    public HistorialEstado() {</span>
+<span class="fc" id="L40">    }</span>
+
+    public HistorialEstado(Incidencia incidencia, EstadoIncidencia estadoAnterior,
+                           EstadoIncidencia estadoNuevo, Usuario usuarioResponsable,
+<span class="fc" id="L44">                           String observacion, LocalDateTime fechaCambio) {</span>
+<span class="fc" id="L45">        this.incidencia = incidencia;</span>
+<span class="fc" id="L46">        this.estadoAnterior = estadoAnterior;</span>
+<span class="fc" id="L47">        this.estadoNuevo = estadoNuevo;</span>
+<span class="fc" id="L48">        this.usuarioResponsable = usuarioResponsable;</span>
+<span class="fc" id="L49">        this.observacion = observacion;</span>
+<span class="fc" id="L50">        this.fechaCambio = fechaCambio;</span>
+<span class="fc" id="L51">    }</span>
+
+    public Long getId() {
+<span class="nc" id="L54">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="nc" id="L58">        this.id = id;</span>
+<span class="nc" id="L59">    }</span>
+
+    public Incidencia getIncidencia() {
+<span class="nc" id="L62">        return incidencia;</span>
+    }
+
+    public void setIncidencia(Incidencia incidencia) {
+<span class="nc" id="L66">        this.incidencia = incidencia;</span>
+<span class="nc" id="L67">    }</span>
+
+    public EstadoIncidencia getEstadoAnterior() {
+<span class="fc" id="L70">        return estadoAnterior;</span>
+    }
+
+    public void setEstadoAnterior(EstadoIncidencia estadoAnterior) {
+<span class="nc" id="L74">        this.estadoAnterior = estadoAnterior;</span>
+<span class="nc" id="L75">    }</span>
+
+    public EstadoIncidencia getEstadoNuevo() {
+<span class="fc" id="L78">        return estadoNuevo;</span>
+    }
+
+    public void setEstadoNuevo(EstadoIncidencia estadoNuevo) {
+<span class="nc" id="L82">        this.estadoNuevo = estadoNuevo;</span>
+<span class="nc" id="L83">    }</span>
+
+    public Usuario getUsuarioResponsable() {
+<span class="fc" id="L86">        return usuarioResponsable;</span>
+    }
+
+    public void setUsuarioResponsable(Usuario usuarioResponsable) {
+<span class="nc" id="L90">        this.usuarioResponsable = usuarioResponsable;</span>
+<span class="nc" id="L91">    }</span>
+
+    public String getObservacion() {
+<span class="fc" id="L94">        return observacion;</span>
+    }
+
+    public void setObservacion(String observacion) {
+<span class="nc" id="L98">        this.observacion = observacion;</span>
+<span class="nc" id="L99">    }</span>
+
+    public LocalDateTime getFechaCambio() {
+<span class="fc" id="L102">        return fechaCambio;</span>
+    }
+
+    public void setFechaCambio(LocalDateTime fechaCambio) {
+<span class="nc" id="L106">        this.fechaCambio = fechaCambio;</span>
+<span class="nc" id="L107">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

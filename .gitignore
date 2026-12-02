@@ -1,0 +1,40 @@
+# Build outputs & runtime databases
+trunk/target/
+trunk/data/
+.agents/
+*.mv.db
+*.trace.db
+*.jar
+*.zip
+
+# Local SVN working repo (el dump portable limpio de 315 KB si se conserva en svn_repo_setup/)
+svn_repo_portable/
+svn_recovery_check/
+
+# Python & test caches
+__pycache__/
+*.pyc
+.pytest_cache/
+docs/G09_Selenium/.pytest_cache/
+docs/G09_Selenium/__pycache__/
+docs/G09_Selenium/resultados_selenium_g09.txt
+
+# OS & IDE files
+.DS_Store
+Thumbs.db
+*.iml
+.idea/
+.vscode/
+*.log
+~$*
+
+# Temporary local generator scripts / legacy v2 drafts
+*_v2.docx
+*_v2.pdf
+*_v2.xlsx
+SIGIT_Lab_Informe_Segundo_Entregable*
+SIGIT_Lab_Gestion_y_ERS.xlsx
+ENTREGA_2_CHECKLIST_FINAL.md
+build_excel_and_word.py
+make_zip.py
+

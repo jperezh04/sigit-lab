@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PrioridadService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.service</a> &gt; <span class="el_source">PrioridadService.java</span></div><h1>PrioridadService.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.service;
+
+import edu.unsa.sigitlab.model.CategoriaIncidencia;
+import edu.unsa.sigitlab.model.NivelImpacto;
+import edu.unsa.sigitlab.model.PrioridadIncidencia;
+import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+
+/**
+ * RF-07 / RN-05: Servicio determinista de calculo de prioridad mediante tabla de decision versionada.
+ * No utiliza IA ni modelos probabilisticos; cada combinacion Categoria x Impacto es explicita.
+ */
+@Service
+public class PrioridadService {
+
+    public static final String VERSION_REGLAS = &quot;v1.0&quot;;
+
+    private final Map&lt;CategoriaIncidencia, Map&lt;NivelImpacto, PrioridadIncidencia&gt;&gt; tablaDecision;
+
+<span class="fc" id="L23">    public PrioridadService() {</span>
+<span class="fc" id="L24">        Map&lt;CategoriaIncidencia, Map&lt;NivelImpacto, PrioridadIncidencia&gt;&gt; matriz =</span>
+                new EnumMap&lt;&gt;(CategoriaIncidencia.class);
+
+<span class="fc bfc" id="L27" title="All 2 branches covered.">        for (CategoriaIncidencia categoria : CategoriaIncidencia.values()) {</span>
+<span class="fc" id="L28">            Map&lt;NivelImpacto, PrioridadIncidencia&gt; fila = new EnumMap&lt;&gt;(NivelImpacto.class);</span>
+<span class="fc" id="L29">            fila.put(NivelImpacto.ALTO, PrioridadIncidencia.ALTA);</span>
+<span class="fc" id="L30">            fila.put(NivelImpacto.MEDIO, PrioridadIncidencia.MEDIA);</span>
+<span class="fc" id="L31">            fila.put(NivelImpacto.BAJO, PrioridadIncidencia.BAJA);</span>
+<span class="fc" id="L32">            matriz.put(categoria, fila);</span>
+        }
+
+        // Excepcion aprobada en linea base v1.0: RED con impacto MEDIO se eleva a ALTA
+        // porque afecta la conectividad de multiples estaciones en un laboratorio.
+<span class="fc" id="L37">        matriz.get(CategoriaIncidencia.RED).put(NivelImpacto.MEDIO, PrioridadIncidencia.ALTA);</span>
+
+<span class="fc" id="L39">        Map&lt;CategoriaIncidencia, Map&lt;NivelImpacto, PrioridadIncidencia&gt;&gt; inmutable =</span>
+                new EnumMap&lt;&gt;(CategoriaIncidencia.class);
+<span class="fc" id="L41">        matriz.forEach((k, v) -&gt; inmutable.put(k, Collections.unmodifiableMap(v)));</span>
+<span class="fc" id="L42">        this.tablaDecision = Collections.unmodifiableMap(inmutable);</span>
+<span class="fc" id="L43">    }</span>
+
+    public PrioridadIncidencia calcularPrioridad(CategoriaIncidencia categoria, NivelImpacto impacto) {
+<span class="fc bfc" id="L46" title="All 4 branches covered.">        if (categoria == null || impacto == null) {</span>
+<span class="fc" id="L47">            throw new IllegalArgumentException(&quot;La categoria y el nivel de impacto son obligatorios.&quot;);</span>
+        }
+<span class="fc" id="L49">        PrioridadIncidencia prioridad = tablaDecision.get(categoria).get(impacto);</span>
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">        if (prioridad == null) {</span>
+<span class="nc" id="L51">            throw new IllegalStateException(&quot;Combinacion no definida en tabla &quot; + VERSION_REGLAS);</span>
+        }
+<span class="fc" id="L53">        return prioridad;</span>
+    }
+
+    public Map&lt;CategoriaIncidencia, Map&lt;NivelImpacto, PrioridadIncidencia&gt;&gt; obtenerTablaDecision() {
+<span class="fc" id="L57">        return tablaDecision;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

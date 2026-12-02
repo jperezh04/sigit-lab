@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Reporte de Recurrencia | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="page-header">
+        <div class="page-header-copy">
+            <h1 id="main-content" tabindex="-1">Reporte de Recurrencia por Equipo</h1>
+            <p class="page-subtitle">Consolidado de incidencias distintas por activo y periodo usando <code class="mono">COUNT(DISTINCT)</code> sin duplicacion (RF-10 / RN-07).</p>
+        </div>
+        <div class="page-actions no-print">
+            <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">Exportar CSV</button>
+            <button type="button" id="btn-print-report" class="btn btn-ghost btn-sm">Imprimir / PDF</button>
+        </div>
+    </div>
+
+    <section class="kpi-strip" aria-label="Indicadores del periodo consultado">
+        <article class="kpi-tile">
+            <div class="kpi-label"><span>Equipos con incidencias</span></div>
+            <div class="kpi-value" th:text="${totalEquiposAfectados}">0</div>
+            <div class="kpi-foot mono" th:text="${desde + ' -> ' + hasta}"></div>
+        </article>
+        <article class="kpi-tile">
+            <div class="kpi-label"><span>Incidencias distintas</span></div>
+            <div class="kpi-value kpi-value-accent" th:text="${totalIncidenciasPeriodo}">0</div>
+            <div class="kpi-foot">Sin duplicacion por transiciones (RN-07)</div>
+        </article>
+        <article class="kpi-tile">
+            <div class="kpi-label"><span>Aun abiertas</span><span class="dot dot-EN_ATENCION" aria-hidden="true"></span></div>
+            <div class="kpi-value kpi-value-warn" th:text="${totalAbiertasPeriodo}">0</div>
+            <div class="kpi-foot">Requieren seguimiento tecnico</div>
+        </article>
+        <article class="kpi-tile">
+            <div class="kpi-label"><span>Cerradas en periodo</span><span class="dot dot-CERRADA" aria-hidden="true"></span></div>
+            <div class="kpi-value kpi-value-success" th:text="${totalCerradasPeriodo}">0</div>
+            <div class="kpi-foot">Verificadas con solucion</div>
+        </article>
+    </section>
+
+    <section class="panel">
+        <search>
+            <form th:action="@{/reportes/recurrencia}" method="get" aria-labelledby="main-content" class="filter-toolbar">
+                <div class="filter-field">
+                    <label for="desde">Fecha desde</label>
+                    <input type="date" id="desde" name="desde" th:value="${desde}" required>
+                </div>
+                <div class="filter-field">
+                    <label for="hasta">Fecha hasta</label>
+                    <input type="date" id="hasta" name="hasta" th:value="${hasta}" required>
+                </div>
+                <button type="submit" id="btn-filtrar-recurrencia" class="btn btn-primary btn-sm">Consultar periodo</button>
+
+                <div class="preset-group" role="group" aria-label="Rangos rapidos">
+                    <button type="button" class="btn btn-ghost btn-sm" data-date-preset="7">7 dias</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-date-preset="30">30 dias</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-date-preset="90">90 dias</button>
+                    <button type="button" class="btn btn-ghost btn-sm" data-date-preset="365">1 ano</button>
+                </div>
+            </form>
+        </search>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-recurrencia" class="table-wrapper table-stack">
+            <table id="tabla-recurrencia">
+                <caption id="cap-recurrencia" th:text="${'Recurrencia de fallas del ' + desde + ' al ' + hasta}">Recurrencia por equipo</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Codigo Equipo</th>
+                    <th scope="col">Nombre Equipo</th>
+                    <th scope="col">Laboratorio</th>
+                    <th scope="col">Incidencias Distintas</th>
+                    <th scope="col">Aun Abiertas</th>
+                    <th scope="col">Frecuencia Relativa</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(filas)}">
+                    <td colspan="6" class="empty-state">
+                        <strong>No se encontraron incidencias en el periodo seleccionado</strong>
+                        Amplie el rango de fechas o seleccione uno de los accesos rapidos superiores.
+                    </td>
+                </tr>
+                <tr th:each="fila : ${filas}">
+                    <th scope="row" class="mono" th:text="${fila.codigoEquipo}"></th>
+                    <td data-label="Nombre Equipo" th:text="${fila.nombreEquipo}"></td>
+                    <td data-label="Laboratorio" class="mono" th:text="${fila.codigoLaboratorio}"></td>
+                    <td data-label="Incidencias Distintas" class="mono tabular"><strong th:text="${fila.totalIncidencias}"></strong></td>
+                    <td data-label="Aun Abiertas" th:attr="data-csv-value=${fila.incidenciasAbiertas}">
+                        <span class="badge"
+                              th:classappend="${fila.incidenciasAbiertas > 0 ? 'badge-EN_ATENCION' : 'badge-CERRADA'}"
+                              th:text="${fila.incidenciasAbiertas}"></span>
+                    </td>
+                    <td data-label="Frecuencia Relativa"
+                        th:attr="data-csv-value=${#numbers.formatDecimal(fila.totalIncidencias * 100.0 / maxIncidenciasEquipo, 1, 0) + '%'}">
+                        <div class="bar-cell">
+                            <div class="bar-track" aria-hidden="true">
+                                <div class="bar-fill"
+                                     th:style="'inline-size:' + ${fila.totalIncidencias * 100 / maxIncidenciasEquipo} + '%'"></div>
+                            </div>
+                            <span class="mono tabular" style="font-size: 0.8rem;"
+                                  th:text="${fila.totalIncidencias + ' / ' + maxIncidenciasEquipo}"></span>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

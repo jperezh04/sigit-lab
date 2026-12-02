@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Recurso No Encontrado (404) | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container container-narrow">
+    <section class="panel" style="margin-block-start: 1.5rem;">
+        <div class="panel-header">
+            <h1 id="main-content" tabindex="-1">Recurso no encontrado</h1>
+            <span class="badge badge-MEDIA mono">HTTP 404</span>
+        </div>
+        <p class="page-subtitle" style="margin-block-end: 1.25rem;">
+            La ruta o ticket solicitado no existe en el sistema. Verifique el codigo de incidencia o regrese a la bandeja principal.
+        </p>
+        <div class="page-actions">
+            <a th:href="@{/}" class="btn btn-primary">Volver al panel principal</a>
+            <a th:href="@{/incidencias}" class="btn btn-secondary">Ver incidencias</a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

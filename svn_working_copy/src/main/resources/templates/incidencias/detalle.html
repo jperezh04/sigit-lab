@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${'Ticket ' + incidencia.codigo + ' | SIGIT-Lab'}">Detalle de Incidencia | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="page-header">
+        <div class="page-header-copy">
+            <h1 id="main-content" tabindex="-1" class="mono" th:text="${'Ticket ' + incidencia.codigo}">Ticket</h1>
+            <p class="page-subtitle" th:text="${incidencia.equipo.codigo + ' · ' + incidencia.equipo.nombre + ' (' + incidencia.equipo.laboratorio.codigo + ' - ' + incidencia.equipo.laboratorio.nombre + ')'}"></p>
+        </div>
+        <div class="page-actions">
+            <span class="badge" th:classappend="'badge-' + ${incidencia.prioridad}" th:text="${'Prioridad ' + incidencia.prioridad}"></span>
+            <span class="badge" th:classappend="'badge-' + ${incidencia.estado}" th:text="${incidencia.estado}"></span>
+            <span th:if="${estadoSla != null}" class="badge"
+                  th:classappend="${estadoSla.nivel() == 'VENCIDO' or estadoSla.nivel() == 'FUERA_SLA' ? 'badge-ALTA' : (estadoSla.nivel() == 'EN_RIESGO' ? 'badge-MEDIA' : 'badge-BAJA')}"
+                  th:text="${'SLA ' + estadoSla.nivel() + ' (' + estadoSla.porcentajeConsumido() + '% / ' + estadoSla.metaHoras() + 'h)'}"></span>
+            <a th:href="@{/incidencias}" class="btn btn-secondary btn-sm no-print">Volver a bandeja</a>
+        </div>
+    </div>
+
+    <!-- Signature Move 3: RN-03 5-Stage Deterministic Lifecycle Stepper -->
+    <nav aria-label="Progreso del ciclo de vida de la incidencia">
+        <ol class="lifecycle-stepper">
+            <li th:each="etapa, stat : ${estadosCiclo}"
+                class="step-node"
+                th:classappend="${etapa.ordinal() < incidencia.estado.ordinal() ? ' is-done' : (etapa == incidencia.estado ? ' is-current' : '')}"
+                th:attr="aria-current=${etapa == incidencia.estado ? 'step' : null}">
+                <div class="step-node-head">
+                    <span class="step-index" aria-hidden="true"
+                          th:text="${etapa.ordinal() < incidencia.estado.ordinal() ? '✓' : (stat.index + 1)}"></span>
+                    <span th:text="${etapa}"></span>
+                </div>
+                <span class="step-state-caption"
+                      th:text="${etapa.ordinal() < incidencia.estado.ordinal() ? 'Completado' : (etapa == incidencia.estado ? 'Etapa actual' : 'Pendiente')}"></span>
+            </li>
+        </ol>
+    </nav>
+
+    <div class="detail-grid">
+        <section class="panel" aria-labelledby="titulo-ficha">
+            <h2 id="titulo-ficha">Ficha Tecnica de la Incidencia</h2>
+            <dl class="meta-dl">
+                <div>
+                    <dt>Equipo afectado</dt>
+                    <dd><span class="mono" th:text="${incidencia.equipo.codigo}"></span> · <span th:text="${incidencia.equipo.nombre}"></span></dd>
+                </div>
+                <div>
+                    <dt>Estado del equipo</dt>
+                    <dd><span class="badge" th:classappend="'badge-' + ${incidencia.equipo.estadoOperativo}" th:text="${incidencia.equipo.estadoOperativo}"></span></dd>
+                </div>
+                <div>
+                    <dt>Laboratorio</dt>
+                    <dd th:text="${incidencia.equipo.laboratorio.codigo + ' · ' + incidencia.equipo.laboratorio.nombre}"></dd>
+                </div>
+                <div>
+                    <dt>Solicitante</dt>
+                    <dd th:text="${incidencia.solicitante.nombreCompleto + ' (' + incidencia.solicitante.username + ')'}"></dd>
+                </div>
+                <div>
+                    <dt>Tecnico asignado</dt>
+                    <dd th:text="${incidencia.tecnicoAsignado != null ? incidencia.tecnicoAsignado.nombreCompleto : 'Sin asignar'}"></dd>
+                </div>
+                <div>
+                    <dt>Categoria / Impacto</dt>
+                    <dd class="mono" th:text="${incidencia.categoria + ' / ' + incidencia.impacto}"></dd>
+                </div>
+                <div>
+                    <dt>Fecha de registro</dt>
+                    <dd class="mono tabular" th:text="${#temporals.format(incidencia.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></dd>
+                </div>
+                <div th:if="${incidencia.fechaCierre != null}">
+                    <dt>Fecha de cierre</dt>
+                    <dd class="mono tabular" th:text="${#temporals.format(incidencia.fechaCierre, 'dd/MM/yyyy HH:mm')}"></dd>
+                </div>
+            </dl>
+
+            <div class="prose-block">
+                <h3>Descripcion reportada</h3>
+                <p th:text="${incidencia.descripcion}"></p>
+            </div>
+
+            <div class="prose-block prose-block-solution" th:if="${incidencia.solucion != null}">
+                <h3>Solucion tecnica documentada (RN-04)</h3>
+                <p th:text="${incidencia.solucion}"></p>
+            </div>
+        </section>
+
+        <aside class="panel no-print" aria-labelledby="titulo-acciones-tecnicas">
+            <h2 id="titulo-acciones-tecnicas">Estacion de Atencion</h2>
+
+            <div th:if="${incidencia.estado.name() == 'CERRADA'}" class="alert alert-success" style="margin-block-end: 0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>
+                </svg>
+                <span>Ticket cerrado y verificado. El equipo ha retornado a estado OPERATIVO y el ciclo RN-03 quedo sellado.</span>
+            </div>
+
+            <div th:if="${!esTecnico and incidencia.estado.name() != 'CERRADA'}" class="alert alert-info" style="margin-block-end: 0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>
+                </svg>
+                <span>Las transiciones de atencion y cierre estan reservadas al rol TECNICO ENCARGADO (RN-02). Puede consultar el avance en tiempo real abajo.</span>
+            </div>
+
+            <div th:if="${esTecnico and incidencia.estado.name() != 'CERRADA'}">
+                <!-- Paso 1 -> 2: REGISTRADA -> ASIGNADA (y acelerador atomico 1-clic RN-03) -->
+                <div th:if="${incidencia.estado.name() == 'REGISTRADA'}">
+                    <form th:action="@{'/incidencias/' + ${incidencia.id} + '/tomar-atender'}"
+                          method="post" data-prevent-double-submit style="margin-block-end: 1rem;">
+                        <p class="hint" style="margin-block-start: 0;"><strong>Atencion rapida (SC-04):</strong> asigna a tu cuenta e inicia atencion inmediatamente registrando ambos pasos RN-03.</p>
+                        <button type="submit" id="btn-tomar-atender" class="btn btn-primary" style="inline-size: 100%;">
+                            Tomar y atender ahora (EN_ATENCION)
+                        </button>
+                    </form>
+                    <hr style="border: 0; border-block-start: 1px solid var(--border-subtle); margin-block: 1rem;">
+                    <form th:action="@{'/incidencias/' + ${incidencia.id} + '/asignar'}"
+                          method="post" data-prevent-double-submit>
+                        <p class="hint" style="margin-block-start: 0;">O asignar por pasos (RN-03): <strong>REGISTRADA &rarr; ASIGNADA</strong>.</p>
+                        <div class="form-group">
+                            <label for="tecnicoId">Asignar tecnico encargado</label>
+                            <select id="tecnicoId" name="tecnicoId">
+                                <option th:each="tec : ${tecnicos}" th:value="${tec.id}" th:text="${tec.nombreCompleto}"></option>
+                            </select>
+                        </div>
+                        <button type="submit" id="btn-asignar" class="btn btn-secondary" style="inline-size: 100%;">Solo asignar incidencia</button>
+                    </form>
+                </div>
+
+                <!-- Paso 2 -> 3: ASIGNADA -> EN_ATENCION -->
+                <form th:if="${incidencia.estado.name() == 'ASIGNADA'}"
+                      th:action="@{'/incidencias/' + ${incidencia.id} + '/atender'}"
+                      method="post" data-prevent-double-submit>
+                    <p class="hint" style="margin-block-start: 0;">Siguiente transicion valida (RN-03): <strong>ASIGNADA &rarr; EN_ATENCION</strong>. El equipo pasara a estado <code class="mono">EN_MANTENIMIENTO</code>.</p>
+                    <button type="submit" id="btn-atender" class="btn btn-primary" style="inline-size: 100%;">Iniciar atencion (EN_ATENCION)</button>
+                </form>
+
+                <!-- Paso 3 -> 4: EN_ATENCION -> RESUELTA -->
+                <form th:if="${incidencia.estado.name() == 'EN_ATENCION'}"
+                      th:action="@{'/incidencias/' + ${incidencia.id} + '/resolver'}"
+                      method="post" data-prevent-double-submit>
+                    <p class="hint" style="margin-block-start: 0;">Siguiente transicion valida (RN-03): <strong>EN_ATENCION &rarr; RESUELTA</strong>.</p>
+                    <div class="form-group">
+                        <label for="solucion">Registro de solucion aplicada <span class="req-star" aria-hidden="true">*</span></label>
+                        <span id="sol-help" class="hint">RN-04: Obligatorio describir la solucion (minimo 10 caracteres) para resolver y habilitar el cierre.</span>
+                        <textarea id="solucion" name="solucion" required minlength="10" maxlength="800"
+                                  aria-describedby="sol-help"
+                                  data-char-counter="sol-counter"
+                                  placeholder="Detalle el diagnostico y la intervencion tecnica realizada..."></textarea>
+                        <div id="sol-counter" class="char-counter" aria-live="off">0 / 800 caracteres</div>
+                    </div>
+                    <button type="submit" id="btn-resolver" class="btn btn-primary" style="inline-size: 100%;">Registrar solucion (RESUELTA)</button>
+                    <div th:if="${solucionesPrevias != null and !#lists.isEmpty(solucionesPrevias)}" style="margin-block-start: 1.15rem; padding-block-start: 0.9rem; border-block-start: 1px solid var(--border-subtle);">
+                        <h3 style="font-size: 0.9rem; margin: 0 0 0.5rem;">Soluciones previas verificadas (H2)</h3>
+                        <ul style="list-style: none; padding: 0; margin: 0; display: grid; gap: 0.55rem;">
+                            <li th:each="prev : ${solucionesPrevias}" class="prev-solution-item">
+                                <div class="mono" style="font-size: 0.78rem; color: var(--ink-secondary);" th:text="${prev.codigo + ' · ' + prev.equipo.codigo}"></div>
+                                <p style="font-size: 0.84rem; margin: 0.2rem 0 0.45rem;" th:text="${prev.solucion}"></p>
+                                <button type="button" class="btn btn-ghost btn-sm btn-copy-solution"
+                                        th:attr="data-solution-text=${prev.solucion}">Usar como base</button>
+                            </li>
+                        </ul>
+                    </div>
+                </form>
+
+                <!-- Paso 4 -> 5: RESUELTA -> CERRADA (with native <dialog> confirmation + direct fallback) -->
+                <div th:if="${incidencia.estado.name() == 'RESUELTA'}">
+                    <p class="hint" style="margin-block-start: 0;">Siguiente transicion valida (RN-03): <strong>RESUELTA &rarr; CERRADA</strong>. Al cerrar, el equipo volvera a <code class="mono">OPERATIVO</code> y el ticket no podra modificarse.</p>
+                    <button type="button" id="btn-open-close-dialog" class="btn btn-primary" style="inline-size: 100%;">
+                        Verificar y cerrar incidencia (CERRADA)
+                    </button>
+
+                    <dialog id="dialog-cerrar-incidencia" class="confirm-dialog" aria-labelledby="dialog-close-title">
+                        <h2 id="dialog-close-title">Confirmar cierre definitivo</h2>
+                        <p class="hint" style="margin: 0;">
+                            Esta accion sellara el ticket <strong class="mono" th:text="${incidencia.codigo}"></strong> como <strong>CERRADA</strong>, registrara la fecha de cierre y restaurara el equipo <strong class="mono" th:text="${incidencia.equipo.codigo}"></strong> a estado <strong>OPERATIVO</strong>.
+                        </p>
+                        <form th:action="@{'/incidencias/' + ${incidencia.id} + '/cerrar'}" method="post" class="dialog-actions" data-prevent-double-submit>
+                            <button type="button" id="btn-cancel-close-dialog" class="btn btn-secondary">Cancelar</button>
+                            <button type="submit" id="btn-cerrar" class="btn btn-primary">Confirmar cierre</button>
+                        </form>
+                    </dialog>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <section class="panel" aria-labelledby="titulo-historial">
+        <div class="panel-header">
+            <h2 id="titulo-historial">Historial de Transiciones y Auditoria (RN-03)</h2>
+            <span class="panel-meta tabular" th:text="${#lists.size(historial) + ' eventos registrados'}"></span>
+        </div>
+
+        <div tabindex="0" role="region" aria-labelledby="cap-historial" class="table-wrapper table-stack">
+            <table>
+                <caption id="cap-historial" class="visually-hidden">Linea cronologica de cambios de estado</caption>
+                <thead>
+                <tr>
+                    <th scope="col">Fecha y hora</th>
+                    <th scope="col">Estado anterior</th>
+                    <th scope="col">Estado nuevo</th>
+                    <th scope="col">Responsable</th>
+                    <th scope="col">Observacion</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${historial}">
+                    <th scope="row" class="mono tabular" th:text="${#temporals.format(h.fechaCambio, 'dd/MM/yyyy HH:mm:ss')}"></th>
+                    <td data-label="Estado anterior">
+                        <span th:if="${h.estadoAnterior != null}" class="badge" th:classappend="'badge-' + ${h.estadoAnterior}" th:text="${h.estadoAnterior}"></span>
+                        <span th:if="${h.estadoAnterior == null}" class="hint">Inicio</span>
+                    </td>
+                    <td data-label="Estado nuevo">
+                        <span class="badge" th:classappend="'badge-' + ${h.estadoNuevo}" th:text="${h.estadoNuevo}"></span>
+                    </td>
+                    <td data-label="Responsable" th:text="${h.usuarioResponsable.nombreCompleto}"></td>
+                    <td data-label="Observacion" th:text="${h.observacion}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>IncidenciaService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.service</a> &gt; <span class="el_source">IncidenciaService.java</span></div><h1>IncidenciaService.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.service;
+
+import edu.unsa.sigitlab.model.*;
+import edu.unsa.sigitlab.repository.EquipoRepository;
+import edu.unsa.sigitlab.repository.HistorialEstadoRepository;
+import edu.unsa.sigitlab.repository.IncidenciaRepository;
+import edu.unsa.sigitlab.repository.UsuarioRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.time.Year;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * RF-03, RF-04, RF-05, RF-06, RF-08 y RN-01..RN-04:
+ * Logica central de ciclo de vida de incidencias y maquina de estados estricta.
+ */
+@Service
+public class IncidenciaService {
+
+    private static final Map&lt;EstadoIncidencia, EstadoIncidencia&gt; SIGUIENTE_ESTADO_VALIDO;
+
+    static {
+<span class="fc" id="L28">        Map&lt;EstadoIncidencia, EstadoIncidencia&gt; transiciones = new EnumMap&lt;&gt;(EstadoIncidencia.class);</span>
+<span class="fc" id="L29">        transiciones.put(EstadoIncidencia.REGISTRADA, EstadoIncidencia.ASIGNADA);</span>
+<span class="fc" id="L30">        transiciones.put(EstadoIncidencia.ASIGNADA, EstadoIncidencia.EN_ATENCION);</span>
+<span class="fc" id="L31">        transiciones.put(EstadoIncidencia.EN_ATENCION, EstadoIncidencia.RESUELTA);</span>
+<span class="fc" id="L32">        transiciones.put(EstadoIncidencia.RESUELTA, EstadoIncidencia.CERRADA);</span>
+<span class="fc" id="L33">        SIGUIENTE_ESTADO_VALIDO = transiciones;</span>
+<span class="fc" id="L34">    }</span>
+
+    private final IncidenciaRepository incidenciaRepository;
+    private final EquipoRepository equipoRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final HistorialEstadoRepository historialRepository;
+    private final PrioridadService prioridadService;
+
+    public IncidenciaService(IncidenciaRepository incidenciaRepository,
+                             EquipoRepository equipoRepository,
+                             UsuarioRepository usuarioRepository,
+                             HistorialEstadoRepository historialRepository,
+<span class="fc" id="L46">                             PrioridadService prioridadService) {</span>
+<span class="fc" id="L47">        this.incidenciaRepository = incidenciaRepository;</span>
+<span class="fc" id="L48">        this.equipoRepository = equipoRepository;</span>
+<span class="fc" id="L49">        this.usuarioRepository = usuarioRepository;</span>
+<span class="fc" id="L50">        this.historialRepository = historialRepository;</span>
+<span class="fc" id="L51">        this.prioridadService = prioridadService;</span>
+<span class="fc" id="L52">    }</span>
+
+    @Transactional
+    public Incidencia registrarIncidencia(Long equipoId,
+                                          CategoriaIncidencia categoria,
+                                          NivelImpacto impacto,
+                                          String descripcion,
+                                          String usernameSolicitante) {
+<span class="pc bpc" id="L60" title="1 of 2 branches missed.">        if (equipoId == null) {</span>
+<span class="nc" id="L61">            throw new IllegalArgumentException(&quot;Debe seleccionar un equipo valido.&quot;);</span>
+        }
+<span class="pc bpc" id="L63" title="2 of 4 branches missed.">        if (categoria == null || impacto == null) {</span>
+<span class="nc" id="L64">            throw new IllegalArgumentException(&quot;Categoria e impacto son obligatorios.&quot;);</span>
+        }
+<span class="pc bpc" id="L66" title="1 of 4 branches missed.">        if (descripcion == null || descripcion.trim().length() &lt; 10) {</span>
+<span class="fc" id="L67">            throw new IllegalArgumentException(&quot;La descripcion debe tener al menos 10 caracteres.&quot;);</span>
+        }
+
+<span class="fc" id="L70">        Equipo equipo = equipoRepository.findById(equipoId)</span>
+<span class="pc" id="L71">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;El equipo seleccionado no existe.&quot;));</span>
+<span class="fc" id="L72">        Usuario solicitante = usuarioRepository.findByUsername(usernameSolicitante)</span>
+<span class="pc" id="L73">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Solicitante no encontrado.&quot;));</span>
+
+<span class="fc" id="L75">        PrioridadIncidencia prioridad = prioridadService.calcularPrioridad(categoria, impacto);</span>
+<span class="fc" id="L76">        LocalDateTime ahora = LocalDateTime.now();</span>
+
+<span class="fc" id="L78">        Incidencia incidencia = new Incidencia();</span>
+<span class="fc" id="L79">        incidencia.setCodigo(&quot;INC-TMP-&quot; + System.nanoTime());</span>
+<span class="fc" id="L80">        incidencia.setEquipo(equipo);</span>
+<span class="fc" id="L81">        incidencia.setSolicitante(solicitante);</span>
+<span class="fc" id="L82">        incidencia.setCategoria(categoria);</span>
+<span class="fc" id="L83">        incidencia.setImpacto(impacto);</span>
+<span class="fc" id="L84">        incidencia.setPrioridad(prioridad);</span>
+<span class="fc" id="L85">        incidencia.setEstado(EstadoIncidencia.REGISTRADA);</span>
+<span class="fc" id="L86">        incidencia.setDescripcion(descripcion.trim());</span>
+<span class="fc" id="L87">        incidencia.setFechaRegistro(ahora);</span>
+
+<span class="fc" id="L89">        Incidencia guardada = incidenciaRepository.save(incidencia);</span>
+<span class="fc" id="L90">        guardada.setCodigo(String.format(&quot;INC-%d-%04d&quot;, Year.now().getValue(), guardada.getId()));</span>
+<span class="fc" id="L91">        guardada = incidenciaRepository.save(guardada);</span>
+
+<span class="fc" id="L93">        equipo.setEstadoOperativo(EstadoEquipo.CON_INCIDENCIA);</span>
+<span class="fc" id="L94">        equipoRepository.save(equipo);</span>
+
+<span class="fc" id="L96">        registrarHistorial(guardada, null, EstadoIncidencia.REGISTRADA, solicitante,</span>
+                &quot;Registro inicial de incidencia con prioridad &quot; + prioridad, ahora);
+
+<span class="fc" id="L99">        return guardada;</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;Incidencia&gt; listarParaUsuario(String username) {
+<span class="fc" id="L104">        Usuario usuario = usuarioRepository.findByUsername(username)</span>
+<span class="pc" id="L105">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Usuario no encontrado.&quot;));</span>
+<span class="fc bfc" id="L106" title="All 2 branches covered.">        if (usuario.getRol() == RolUsuario.TECNICO) {</span>
+<span class="fc" id="L107">            return incidenciaRepository.findAllByOrderByFechaRegistroDesc();</span>
+        }
+<span class="fc" id="L109">        return incidenciaRepository.findBySolicitanteUsernameOrderByFechaRegistroDesc(username);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public Incidencia obtenerDetalleAutorizado(Long incidenciaId, String username) {
+<span class="fc" id="L114">        Usuario usuario = usuarioRepository.findByUsername(username)</span>
+<span class="pc" id="L115">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Usuario no encontrado.&quot;));</span>
+<span class="fc" id="L116">        Incidencia incidencia = incidenciaRepository.findById(incidenciaId)</span>
+<span class="pc" id="L117">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Incidencia no encontrada.&quot;));</span>
+
+<span class="fc bfc" id="L119" title="All 2 branches covered.">        if (usuario.getRol() == RolUsuario.SOLICITANTE &amp;&amp;</span>
+<span class="fc bfc" id="L120" title="All 2 branches covered.">                !incidencia.getSolicitante().getUsername().equals(username)) {</span>
+<span class="fc" id="L121">            throw new AccessDeniedException(&quot;RN-01: Un solicitante solo puede consultar sus propias incidencias.&quot;);</span>
+        }
+<span class="fc" id="L123">        return incidencia;</span>
+    }
+
+    @Transactional(readOnly = true)
+    public List&lt;HistorialEstado&gt; obtenerHistorial(Long incidenciaId) {
+<span class="fc" id="L128">        return historialRepository.findByIncidenciaIdOrderByFechaCambioAsc(incidenciaId);</span>
+    }
+
+    @Transactional
+    public Incidencia asignarTecnico(Long incidenciaId, Long tecnicoId, String usernameActor) {
+<span class="fc" id="L133">        Usuario actor = exigirTecnico(usernameActor);</span>
+<span class="fc" id="L134">        Incidencia incidencia = obtenerIncidenciaExistente(incidenciaId);</span>
+<span class="fc" id="L135">        validarTransicion(incidencia.getEstado(), EstadoIncidencia.ASIGNADA);</span>
+
+<span class="pc bpc" id="L137" title="1 of 2 branches missed.">        Usuario tecnico = tecnicoId != null</span>
+<span class="fc" id="L138">                ? usuarioRepository.findById(tecnicoId)</span>
+<span class="pc" id="L139">                    .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Tecnico seleccionado no existe.&quot;))</span>
+<span class="pc" id="L140">                : actor;</span>
+
+<span class="pc bpc" id="L142" title="1 of 2 branches missed.">        if (tecnico.getRol() != RolUsuario.TECNICO) {</span>
+<span class="nc" id="L143">            throw new IllegalArgumentException(&quot;Solo se puede asignar a un usuario con rol TECNICO.&quot;);</span>
+        }
+
+<span class="fc" id="L146">        EstadoIncidencia anterior = incidencia.getEstado();</span>
+<span class="fc" id="L147">        incidencia.setTecnicoAsignado(tecnico);</span>
+<span class="fc" id="L148">        incidencia.setEstado(EstadoIncidencia.ASIGNADA);</span>
+<span class="fc" id="L149">        Incidencia guardada = incidenciaRepository.save(incidencia);</span>
+
+<span class="fc" id="L151">        registrarHistorial(guardada, anterior, EstadoIncidencia.ASIGNADA, actor,</span>
+<span class="fc" id="L152">                &quot;Asignada al tecnico &quot; + tecnico.getNombreCompleto(), LocalDateTime.now());</span>
+<span class="fc" id="L153">        return guardada;</span>
+    }
+
+    @Transactional
+    public Incidencia iniciarAtencion(Long incidenciaId, String usernameActor) {
+<span class="fc" id="L158">        Usuario actor = exigirTecnico(usernameActor);</span>
+<span class="fc" id="L159">        Incidencia incidencia = obtenerIncidenciaExistente(incidenciaId);</span>
+<span class="fc" id="L160">        validarTransicion(incidencia.getEstado(), EstadoIncidencia.EN_ATENCION);</span>
+
+<span class="fc" id="L162">        EstadoIncidencia anterior = incidencia.getEstado();</span>
+<span class="fc" id="L163">        incidencia.setEstado(EstadoIncidencia.EN_ATENCION);</span>
+<span class="fc" id="L164">        Incidencia guardada = incidenciaRepository.save(incidencia);</span>
+
+<span class="fc" id="L166">        Equipo equipo = guardada.getEquipo();</span>
+<span class="fc" id="L167">        equipo.setEstadoOperativo(EstadoEquipo.EN_MANTENIMIENTO);</span>
+<span class="fc" id="L168">        equipoRepository.save(equipo);</span>
+
+<span class="fc" id="L170">        registrarHistorial(guardada, anterior, EstadoIncidencia.EN_ATENCION, actor,</span>
+<span class="fc" id="L171">                &quot;Atencion tecnica iniciada&quot;, LocalDateTime.now());</span>
+<span class="fc" id="L172">        return guardada;</span>
+    }
+
+    /**
+     * SC-04: Acelerador de atencion en un clic. Ejecuta REGISTRADA -&gt; ASIGNADA -&gt; EN_ATENCION
+     * en una sola transaccion atomica, auditando ambas transiciones consecutivas (RN-03).
+     */
+    @Transactional
+    public Incidencia tomarYAtender(Long incidenciaId, String usernameActor) {
+<span class="fc" id="L181">        Usuario actor = exigirTecnico(usernameActor);</span>
+<span class="fc" id="L182">        asignarTecnico(incidenciaId, actor.getId(), usernameActor);</span>
+<span class="fc" id="L183">        return iniciarAtencion(incidenciaId, usernameActor);</span>
+    }
+
+    /**
+     * SC-04: Recupera hasta 3 soluciones cerradas previas del mismo equipo (o misma categoria como respaldo)
+     * para acelerar el diagnostico tecnico usando exclusivamente el historico H2.
+     */
+    @Transactional(readOnly = true)
+    public List&lt;Incidencia&gt; obtenerSolucionesPrevias(Incidencia actual) {
+<span class="pc bpc" id="L192" title="1 of 2 branches missed.">        if (actual == null) {</span>
+<span class="nc" id="L193">            return List.of();</span>
+        }
+<span class="fc" id="L195">        List&lt;Incidencia&gt; porEquipo = incidenciaRepository</span>
+<span class="fc" id="L196">                .findTop3ByEquipoIdAndEstadoOrderByFechaCierreDesc(actual.getEquipo().getId(), EstadoIncidencia.CERRADA)</span>
+<span class="fc" id="L197">                .stream()</span>
+<span class="pc bpc" id="L198" title="2 of 6 branches missed.">                .filter(i -&gt; !i.getId().equals(actual.getId()) &amp;&amp; i.getSolucion() != null &amp;&amp; !i.getSolucion().isBlank())</span>
+<span class="fc" id="L199">                .toList();</span>
+<span class="pc bpc" id="L200" title="1 of 2 branches missed.">        if (!porEquipo.isEmpty()) {</span>
+<span class="fc" id="L201">            return porEquipo;</span>
+        }
+<span class="nc" id="L203">        return incidenciaRepository</span>
+<span class="nc" id="L204">                .findTop3ByCategoriaAndEstadoOrderByFechaCierreDesc(actual.getCategoria(), EstadoIncidencia.CERRADA)</span>
+<span class="nc" id="L205">                .stream()</span>
+<span class="nc bnc" id="L206" title="All 6 branches missed.">                .filter(i -&gt; !i.getId().equals(actual.getId()) &amp;&amp; i.getSolucion() != null &amp;&amp; !i.getSolucion().isBlank())</span>
+<span class="nc" id="L207">                .toList();</span>
+    }
+
+    @Transactional
+    public Incidencia registrarSolucion(Long incidenciaId, String solucion, String usernameActor) {
+<span class="fc" id="L212">        Usuario actor = exigirTecnico(usernameActor);</span>
+<span class="pc bpc" id="L213" title="1 of 4 branches missed.">        if (solucion == null || solucion.trim().length() &lt; 10) {</span>
+<span class="fc" id="L214">            throw new IllegalArgumentException(&quot;RN-04: Debe registrar una solucion valida (minimo 10 caracteres).&quot;);</span>
+        }
+<span class="fc" id="L216">        Incidencia incidencia = obtenerIncidenciaExistente(incidenciaId);</span>
+<span class="fc" id="L217">        validarTransicion(incidencia.getEstado(), EstadoIncidencia.RESUELTA);</span>
+
+<span class="fc" id="L219">        EstadoIncidencia anterior = incidencia.getEstado();</span>
+<span class="fc" id="L220">        incidencia.setSolucion(solucion.trim());</span>
+<span class="fc" id="L221">        incidencia.setEstado(EstadoIncidencia.RESUELTA);</span>
+<span class="fc" id="L222">        Incidencia guardada = incidenciaRepository.save(incidencia);</span>
+
+<span class="fc" id="L224">        registrarHistorial(guardada, anterior, EstadoIncidencia.RESUELTA, actor,</span>
+<span class="fc" id="L225">                &quot;Solucion tecnica registrada&quot;, LocalDateTime.now());</span>
+<span class="fc" id="L226">        return guardada;</span>
+    }
+
+    @Transactional
+    public Incidencia cerrarIncidencia(Long incidenciaId, String usernameActor) {
+<span class="fc" id="L231">        Usuario actor = exigirTecnico(usernameActor);</span>
+<span class="fc" id="L232">        Incidencia incidencia = obtenerIncidenciaExistente(incidenciaId);</span>
+<span class="fc" id="L233">        validarTransicion(incidencia.getEstado(), EstadoIncidencia.CERRADA);</span>
+
+<span class="pc bpc" id="L235" title="1 of 4 branches missed.">        if (incidencia.getSolucion() == null || incidencia.getSolucion().trim().isEmpty()) {</span>
+<span class="fc" id="L236">            throw new IllegalStateException(&quot;RN-04: No se puede cerrar una incidencia sin solucion registrada.&quot;);</span>
+        }
+
+<span class="fc" id="L239">        EstadoIncidencia anterior = incidencia.getEstado();</span>
+<span class="fc" id="L240">        LocalDateTime ahora = LocalDateTime.now();</span>
+<span class="fc" id="L241">        incidencia.setEstado(EstadoIncidencia.CERRADA);</span>
+<span class="fc" id="L242">        incidencia.setFechaCierre(ahora);</span>
+<span class="fc" id="L243">        Incidencia guardada = incidenciaRepository.save(incidencia);</span>
+
+<span class="fc" id="L245">        Equipo equipo = guardada.getEquipo();</span>
+<span class="fc" id="L246">        equipo.setEstadoOperativo(EstadoEquipo.OPERATIVO);</span>
+<span class="fc" id="L247">        equipoRepository.save(equipo);</span>
+
+<span class="fc" id="L249">        registrarHistorial(guardada, anterior, EstadoIncidencia.CERRADA, actor,</span>
+                &quot;Incidencia verificada y cerrada&quot;, ahora);
+<span class="fc" id="L251">        return guardada;</span>
+    }
+
+    /**
+     * RN-03 / RNF-04: Valida estrictamente la maquina de estados sin permitir saltos ni retrocesos.
+     */
+    public void validarTransicion(EstadoIncidencia actual, EstadoIncidencia destino) {
+<span class="fc" id="L258">        EstadoIncidencia esperado = SIGUIENTE_ESTADO_VALIDO.get(actual);</span>
+<span class="pc bpc" id="L259" title="1 of 4 branches missed.">        if (esperado == null || esperado != destino) {</span>
+<span class="fc" id="L260">            throw new IllegalStateException(</span>
+                    &quot;RN-03: Transicion de estado invalida de &quot; + actual + &quot; a &quot; + destino);
+        }
+<span class="fc" id="L263">    }</span>
+
+    private Usuario exigirTecnico(String usernameActor) {
+<span class="fc" id="L266">        Usuario actor = usuarioRepository.findByUsername(usernameActor)</span>
+<span class="pc" id="L267">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Usuario no encontrado.&quot;));</span>
+<span class="fc bfc" id="L268" title="All 2 branches covered.">        if (actor.getRol() != RolUsuario.TECNICO) {</span>
+<span class="fc" id="L269">            throw new AccessDeniedException(&quot;RN-02: Solo el TECNICO ENCARGADO puede ejecutar esta operacion.&quot;);</span>
+        }
+<span class="fc" id="L271">        return actor;</span>
+    }
+
+    private Incidencia obtenerIncidenciaExistente(Long incidenciaId) {
+<span class="fc" id="L275">        return incidenciaRepository.findById(incidenciaId)</span>
+<span class="pc" id="L276">                .orElseThrow(() -&gt; new IllegalArgumentException(&quot;Incidencia no encontrada.&quot;));</span>
+    }
+
+    private void registrarHistorial(Incidencia incidencia, EstadoIncidencia anterior,
+                                    EstadoIncidencia nuevo, Usuario responsable,
+                                    String observacion, LocalDateTime fecha) {
+<span class="fc" id="L282">        historialRepository.save(new HistorialEstado(incidencia, anterior, nuevo, responsable, observacion, fecha));</span>
+<span class="fc" id="L283">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

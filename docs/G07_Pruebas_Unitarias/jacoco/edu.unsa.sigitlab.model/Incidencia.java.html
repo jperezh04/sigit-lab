@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Incidencia.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">SIGIT-Lab</a> &gt; <a href="index.source.html" class="el_package">edu.unsa.sigitlab.model</a> &gt; <span class="el_source">Incidencia.java</span></div><h1>Incidencia.java</h1><pre class="source lang-java linenums">package edu.unsa.sigitlab.model;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+
+/**
+ * Ticket de incidencia tecnologica asociado a un equipo identificable.
+ */
+@Entity
+@Table(name = &quot;incidencias&quot;)
+public class Incidencia {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, unique = true, length = 30)
+    private String codigo;
+
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
+    @JoinColumn(name = &quot;equipo_id&quot;, nullable = false)
+    private Equipo equipo;
+
+    @ManyToOne(optional = false, fetch = FetchType.EAGER)
+    @JoinColumn(name = &quot;solicitante_id&quot;, nullable = false)
+    private Usuario solicitante;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = &quot;tecnico_id&quot;)
+    private Usuario tecnicoAsignado;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private CategoriaIncidencia categoria;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 15)
+    private NivelImpacto impacto;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 15)
+    private PrioridadIncidencia prioridad;
+
+<span class="fc" id="L44">    @Enumerated(EnumType.STRING)</span>
+    @Column(nullable = false, length = 20)
+    private EstadoIncidencia estado = EstadoIncidencia.REGISTRADA;
+
+    @Column(nullable = false, length = 800)
+    private String descripcion;
+
+    @Column(length = 800)
+    private String solucion;
+
+    @Column(nullable = false)
+    private LocalDateTime fechaRegistro;
+
+    private LocalDateTime fechaCierre;
+
+<span class="fc" id="L59">    public Incidencia() {</span>
+<span class="fc" id="L60">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L63">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L67">        this.id = id;</span>
+<span class="fc" id="L68">    }</span>
+
+    public String getCodigo() {
+<span class="fc" id="L71">        return codigo;</span>
+    }
+
+    public void setCodigo(String codigo) {
+<span class="fc" id="L75">        this.codigo = codigo;</span>
+<span class="fc" id="L76">    }</span>
+
+    public Equipo getEquipo() {
+<span class="fc" id="L79">        return equipo;</span>
+    }
+
+    public void setEquipo(Equipo equipo) {
+<span class="fc" id="L83">        this.equipo = equipo;</span>
+<span class="fc" id="L84">    }</span>
+
+    public Usuario getSolicitante() {
+<span class="fc" id="L87">        return solicitante;</span>
+    }
+
+    public void setSolicitante(Usuario solicitante) {
+<span class="fc" id="L91">        this.solicitante = solicitante;</span>
+<span class="fc" id="L92">    }</span>
+
+    public Usuario getTecnicoAsignado() {
+<span class="fc" id="L95">        return tecnicoAsignado;</span>
+    }
+
+    public void setTecnicoAsignado(Usuario tecnicoAsignado) {
+<span class="fc" id="L99">        this.tecnicoAsignado = tecnicoAsignado;</span>
+<span class="fc" id="L100">    }</span>
+
+    public CategoriaIncidencia getCategoria() {
+<span class="fc" id="L103">        return categoria;</span>
+    }
+
+    public void setCategoria(CategoriaIncidencia categoria) {
+<span class="fc" id="L107">        this.categoria = categoria;</span>
+<span class="fc" id="L108">    }</span>
+
+    public NivelImpacto getImpacto() {
+<span class="fc" id="L111">        return impacto;</span>
+    }
+
+    public void setImpacto(NivelImpacto impacto) {
+<span class="fc" id="L115">        this.impacto = impacto;</span>
+<span class="fc" id="L116">    }</span>
+
+    public PrioridadIncidencia getPrioridad() {
+<span class="fc" id="L119">        return prioridad;</span>
+    }
+
+    public void setPrioridad(PrioridadIncidencia prioridad) {
+<span class="fc" id="L123">        this.prioridad = prioridad;</span>
+<span class="fc" id="L124">    }</span>
+
+    public EstadoIncidencia getEstado() {
+<span class="fc" id="L127">        return estado;</span>
+    }
+
+    public void setEstado(EstadoIncidencia estado) {
+<span class="fc" id="L131">        this.estado = estado;</span>
+<span class="fc" id="L132">    }</span>
+
+    public String getDescripcion() {
+<span class="fc" id="L135">        return descripcion;</span>
+    }
+
+    public void setDescripcion(String descripcion) {
+<span class="fc" id="L139">        this.descripcion = descripcion;</span>
+<span class="fc" id="L140">    }</span>
+
+    public String getSolucion() {
+<span class="fc" id="L143">        return solucion;</span>
+    }
+
+    public void setSolucion(String solucion) {
+<span class="fc" id="L147">        this.solucion = solucion;</span>
+<span class="fc" id="L148">    }</span>
+
+    public LocalDateTime getFechaRegistro() {
+<span class="fc" id="L151">        return fechaRegistro;</span>
+    }
+
+    public void setFechaRegistro(LocalDateTime fechaRegistro) {
+<span class="fc" id="L155">        this.fechaRegistro = fechaRegistro;</span>
+<span class="fc" id="L156">    }</span>
+
+    public LocalDateTime getFechaCierre() {
+<span class="fc" id="L159">        return fechaCierre;</span>
+    }
+
+    public void setFechaCierre(LocalDateTime fechaCierre) {
+<span class="fc" id="L163">        this.fechaCierre = fechaCierre;</span>
+<span class="fc" id="L164">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>

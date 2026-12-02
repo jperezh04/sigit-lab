@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGIT-Lab v1.0.0 — Portal de Resultados Finales | UNSA Calidad de Software</title>
+  <meta name="description" content="Portal interactivo de resultados finales de SIGIT-Lab v1.0.0: aplicación de las 9 guías (G01–G09), Dashboard de Salud Mensual SC-04, cobertura JaCoCo 93.45 %, rendimiento G08 y Selenium E2E 10/10.">
+  <link rel="stylesheet" href="pages-style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a href="#inicio" class="brand">
+      <span class="brand-badge" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>
+        </svg>
+      </span>
+      <span>SIGIT-Lab <span class="mono" style="font-size:0.8rem;opacity:0.8">v1.0.0</span></span>
+      <span class="brand-sub">UNSA · Calidad de Software</span>
+    </a>
+    <nav class="nav-links" aria-label="Navegacion principal">
+      <a href="#simulador">Simulador SC-04</a>
+      <a href="#guias">Guías G01–G09</a>
+      <a href="#galeria">Galería Real</a>
+      <a href="#equipo">Equipo y Despliegue</a>
+      <a href="https://github.com/jperezh04/sigit-lab" target="_blank" rel="noopener">GitHub Repo</a>
+      <a href="downloads/SIGIT_Lab_Informe_Final.pdf" class="btn btn-primary btn-sm">Informe PDF</a>
+    </nav>
+  </div>
+</header>
+
+<main id="inicio">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill">● DICTAMEN: APROBADO PARA LIBERACIÓN v1.0.0</span>
+        <h1>Gestión Trazable de Incidencias y Salud Operativa en Laboratorios Académicos</h1>
+        <p>
+          Producto de software <strong>100 % offline</strong> desarrollado en Java 17 + Spring Boot 3.2.5 + Spring Security 6 + H2 modo archivo,
+          verificado de extremo a extremo con las nueve guías de laboratorio (<strong>G01–G09</strong>) e innovación determinista <strong>SC-04</strong>.
+        </p>
+        <div class="hero-actions">
+          <a href="downloads/SIGIT_Lab_Informe_Final.pdf" class="btn btn-primary">Descargar Informe Final (PDF)</a>
+          <a href="https://github.com/jperezh04/sigit-lab/releases/tag/v1.0.0" target="_blank" rel="noopener" class="btn btn-secondary">Release v1.0.0 (.jar / .zip)</a>
+          <a href="G07_Pruebas_Unitarias/jacoco/index.html" class="btn btn-secondary">Abrir JaCoCo (93.45 %)</a>
+          <a href="G09_Selenium/reporte_selenium_g09.html" class="btn btn-secondary">Abrir Selenium (10/10)</a>
+          <a href="downloads/SIGIT_Lab_Gestion_y_ERS_Final.xlsx" class="btn btn-secondary">Excel Maestro</a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="Resumen de verificacion oficial">
+        <h2>Evidencia Verificada — 01/12/2026</h2>
+        <div class="metric-rows">
+          <div class="metric-row"><span>Etiqueta oficial SVN (G05)</span><strong class="mono">tags/v1.0.0 (r11)</strong></div>
+          <div class="metric-row"><span>Pruebas JUnit 5 + MockMvc (G07)</span><strong class="tabular">41 / 41 (0 fallos)</strong></div>
+          <div class="metric-row"><span>Cobertura JaCoCo lógica negocio</span><strong class="tabular">93.45 % (442/473)</strong></div>
+          <div class="metric-row"><span>Rendimiento Carga / Pico (G08)</span><strong class="tabular">35.5 ms / 42.7 ms p95</strong></div>
+          <div class="metric-row"><span>Pruebas Selenium E2E (G09)</span><strong class="tabular">10 / 10 (26.11 s)</strong></div>
+          <div class="metric-row"><span>Defectos críticos/altos abiertos</span><strong class="tabular">0 (6/6 cerrados)</strong></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="container">
+    <section class="kpi-strip" aria-label="Indicadores principales de calidad">
+      <article class="kpi-card">
+        <div class="kpi-label">Cobertura Negocio (G07)</div>
+        <div class="kpi-val ok tabular">93.45 %</div>
+        <div class="kpi-foot">Meta >= 80 % · Global 85.82 %</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Latencia p95 Carga (G08)</div>
+        <div class="kpi-val brand tabular">35.5 ms</div>
+        <div class="kpi-foot">Meta &lt;= 2000 ms · 0.0 % errores</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Automatización E2E (G09)</div>
+        <div class="kpi-val ok tabular">10 / 10</div>
+        <div class="kpi-foot">Meta >= 8 · Regresión SC-04 verde</div>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-label">Dimensionamiento (G04)</div>
+        <div class="kpi-val tabular">83 PFA · 81 CFP</div>
+        <div class="kpi-foot">5,603 SLOC reales · 13.01 PM</div>
+      </article>
+    </section>
+
+    <!-- SIMULADOR INTERACTIVO SC-04 + RF-07 -->
+    <section id="simulador" class="block">
+      <div class="section-head">
+        <div>
+          <h2>Simulador Interactivo — Innovación SC-04 y Motor de Prioridad v1.0</h2>
+          <p>Explora en vivo la fórmula determinista de Salud Operativa (0–100), anomalías ANO-01..04 y la matriz de prioridad 4×3.</p>
+        </div>
+      </div>
+
+      <div class="notice-banner" role="note">
+        <strong>Transparencia técnica:</strong>
+        <span>GitHub Pages sirve archivos estáticos; este simulador ejecuta en navegador el espejo exacto de las reglas deterministas de <code>SaludService.java</code>, <code>AnomaliaService.java</code> y <code>PrioridadService.java</code>. La aplicación completa Spring Boot + H2 en archivo se ejecuta localmente con JDK 17 o mediante el <code>Dockerfile</code> incluido.</span>
+      </div>
+
+      <div class="panel" data-tab-group>
+        <div class="tabs" role="tablist" aria-label="Modulos del simulador">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-salud">Dashboard Salud Mensual (SC-04)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-prio">Calculadora Prioridad 4×3 (RF-07 / RN-05)</button>
+        </div>
+
+        <div id="panel-salud" class="tab-panel" role="tabpanel">
+          <div class="sim-toolbar">
+            <div class="sim-controls">
+              <label for="sim-month-select" style="font-weight:600;font-size:0.88rem">Mes evaluado:</label>
+              <select id="sim-month-select">
+                <option value="2026-07">Julio 2026 (2026-07)</option>
+                <option value="2026-08">Agosto 2026 (2026-08)</option>
+                <option value="2026-09">Septiembre 2026 (2026-09)</option>
+                <option value="2026-10">Octubre 2026 (2026-10)</option>
+                <option value="2026-11">Noviembre 2026 (2026-11)</option>
+                <option value="2026-12" selected>Diciembre 2026 (2026-12)</option>
+              </select>
+              <button type="button" id="sim-reset-btn" class="btn btn-secondary btn-sm">Reiniciar datos semilla</button>
+            </div>
+            <span class="mono" style="font-size:0.78rem;color:#64748b">Pulsa + ALTA / + MEDIA / + Recaida en cualquier PC para probar alertas</span>
+          </div>
+
+          <div class="sim-kpis">
+            <div class="sim-kpi">
+              <div class="kpi-label">Salud Global Mes</div>
+              <div id="sim-global-score" class="v tabular">82 / 100</div>
+              <div id="sim-global-delta" class="kpi-foot"></div>
+            </div>
+            <div class="sim-kpi">
+              <div class="kpi-label">Equipos Saludables (&gt;=85)</div>
+              <div id="sim-ok-count" class="v tabular" style="color:var(--ok)">3</div>
+              <div class="kpi-foot">Rango nominal</div>
+            </div>
+            <div class="sim-kpi">
+              <div class="kpi-label">Equipos Críticos (&lt;60)</div>
+              <div id="sim-crit-count" class="v tabular" style="color:var(--crit)">1</div>
+              <div class="kpi-foot">Requiere preventivo</div>
+            </div>
+            <div class="sim-kpi">
+              <div class="kpi-label">Alertas ANO / SALUD</div>
+              <div id="sim-alert-count" class="v tabular" style="color:var(--brand)">2</div>
+              <div class="kpi-foot">Detección determinista</div>
+            </div>
+          </div>
+
+          <div id="sim-labs-container" class="lab-grid"></div>
+
+          <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:1rem">
+            <div>
+              <h3 style="margin:0 0 0.5rem;font-size:0.95rem">Alertas Operativas y Anomalías Activas (ANO-01..04)</h3>
+              <ul id="sim-anomalies" class="anomaly-list"></ul>
+            </div>
+            <div>
+              <h3 style="margin:0 0 0.5rem;font-size:0.95rem">Evolución Mensual Global (6 Meses)</h3>
+              <div id="sim-trend" class="trend-bars" role="img" aria-label="Evolucion de salud ultimos 6 meses"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-prio" class="tab-panel" role="tabpanel" hidden>
+          <div class="calc-grid">
+            <div>
+              <h3 style="margin-top:0">Probar Regla Determinista (RF-07 / SC-01)</h3>
+              <div style="display:grid;gap:0.85rem;margin-bottom:1rem">
+                <div>
+                  <label for="calc-cat" style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.25rem">Categoría de Incidencia</label>
+                  <select id="calc-cat" style="width:100%">
+                    <option value="RED" selected>RED (Conectividad / Switch / Enlace)</option>
+                    <option value="HARDWARE">HARDWARE (PC / Placa / Fuente / Disco)</option>
+                    <option value="SOFTWARE">SOFTWARE (SO / IDE / Licencias)</option>
+                    <option value="PERIFERICO">PERIFERICO (Monitor / Teclado / Proyector)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="calc-imp" style="display:block;font-weight:600;font-size:0.88rem;margin-bottom:0.25rem">Nivel de Impacto</label>
+                  <select id="calc-imp" style="width:100%">
+                    <option value="ALTO">ALTO (Impide dictado de clase)</option>
+                    <option value="MEDIO" selected>MEDIO (Degrada operación parcial)</option>
+                    <option value="BAJO">BAJO (Incidencia menor con alternativa)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="calc-result">
+                <span id="calc-out-badge" class="badge badge-crit">PRIORIDAD ALTA</span>
+                <div id="calc-out-sla" class="mono" style="margin-top:0.55rem;font-weight:700;font-size:0.88rem"></div>
+                <p id="calc-out-reason" style="margin:0.4rem 0 0;font-size:0.86rem;color:#334155"></p>
+              </div>
+            </div>
+
+            <div>
+              <h3 style="margin-top:0">Matriz Completa 4×3 Versionada (v1.0)</h3>
+              <table class="matrix-tbl">
+                <thead>
+                  <tr><th>Categoría \ Impacto</th><th>ALTO</th><th>MEDIO</th><th>BAJO</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th>RED</th><td data-cell="RED-ALTO">ALTA</td><td data-cell="RED-MEDIO">ALTA (RN-05)</td><td data-cell="RED-BAJO">BAJA</td></tr>
+                  <tr><th>HARDWARE</th><td data-cell="HARDWARE-ALTO">ALTA</td><td data-cell="HARDWARE-MEDIO">MEDIA</td><td data-cell="HARDWARE-BAJO">BAJA</td></tr>
+                  <tr><th>SOFTWARE</th><td data-cell="SOFTWARE-ALTO">ALTA</td><td data-cell="SOFTWARE-MEDIO">MEDIA</td><td data-cell="SOFTWARE-BAJO">BAJA</td></tr>
+                  <tr><th>PERIFERICO</th><td data-cell="PERIFERICO-ALTO">ALTA</td><td data-cell="PERIFERICO-MEDIO">MEDIA</td><td data-cell="PERIFERICO-BAJO">BAJA</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVIDENCIAS G01 - G09 -->
+    <section id="guias" class="block">
+      <div class="section-head">
+        <div>
+          <h2>Trazabilidad Integral de las Nueve Guías (G01–G09)</h2>
+          <p>Acceso directo a los reportes reales, planes de prueba, diagramas y especificaciones generadas para v1.0.0.</p>
+        </div>
+      </div>
+
+      <div class="guides-grid">
+        <article class="guide-card">
+          <div>
+            <div class="guide-top"><span class="guide-tag mono">G01 · REQUISITOS</span><span class="badge badge-ok">CUMPLE</span></div>
+            <h3>ERS IEEE 830 y Matriz RTM</h3>
+            <p>10 RF, 5 RNF, 7 RN, 2 roles segregados, 3 procesos de negocio (PB-01..03) e instrumentos de elicitación.</p>
+          </div>
+          <div class="guide-links">
+            <a class="btn btn-ghost btn-sm" href="downloads/SIGIT_Lab_Gestion_y_ERS_Final.xlsx">Excel ERS/RTM</a>
+            <a class="btn btn-ghost btn-sm" href="G01_Requerimientos/G01_Instrumentos_Elicitacion_y_Revision.md">Instrumentos</a>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div>
+            <div class="guide-top"><span class="guide-tag mono">G02 · CAMBIOS</span><span class="badge badge-ok">CUMPLE</span></div>
+            <h3>Comité de Cambios (SC-01..SC-04)</h3>
+            <p>Flujo formal de estados, caso controlado SC-03 reprobado/revertido y cambio innovador SC-04 aprobado y cerrado.</p>
+          </div>
+          <div class="guide-links">
+            <a class="btn btn-ghost btn-sm" href="G02_Gestion_Cambios/G02_Gestion_Requisitos_y_Cambios.md">Registro CCB</a>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div>
+            <div class="guide-top"><span class="guide-tag mono">G03 · DISEÑO</span><span class="badge badge-ok">CUMPLE</span></div>
+            <h3>SDD, Arquitectura y 5 UML</h3>
+            <p>Arquitectura monolítica por capas, diagramas de casos de uso, clases, estados (RN-03) y modelo relacional H2.</p>
+          </div>
+          <div class="guide-links">
+            <a class="btn btn-ghost btn-sm" href="G03_Analisis_Diseno/G03_Documento_Diseno_SDD.md">Documento SDD</a>
+            <a class="btn btn-ghost btn-sm" href="#galeria">Ver Diagramas</a>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div>
+            <div class="guide-top"><span class="guide-tag mono">G04 · COSTOS</span><span class="badge badge-ok">CUMPLE</span></div>
+            <h3>NESMA, COSMIC y COCOMO II</h3>
+            <p>83 PFA, 81 CFP, 5,603 SLOC reales (+12.0 % vs estimado), 13.01 PM (S/ 104,080.00) con sensibilidad ±20 %.</p>
+          </div>
+          <div class="guide-links">
+            <a class="btn btn-ghost btn-sm" href="G04_Dimensionamiento/G04_Dimensionamiento_SIGIT_Lab.xlsx">Libro Excel G04</a>
+            <a class="btn btn-ghost btn-sm" href="G04_Dimensionamiento/G04_Memoria_Dimensionamiento.md">Memoria</a>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div>
+            <div class="guide-top"><span class="guide-tag mono">G05 · SVN</span><span class="badge badge-ok">CUMPLE</span></div>
+            <h3>Subversion r1–r11 y tags/v1.0.0</h3>
+            <p>Rama feat-sc04, conflicto controlado resuelto en r9, dump limpio de 315 KB y 64 archivos recuperados.</p>
+          </div>
+          <div class="guide-links">
+            <a class="btn btn-ghost btn-sm" href="G05_Configuracion_SVN/G05_Evidencia_SVN.md">Evidencia SVN</a>
+            <a class="btn btn-ghost btn-sm" href="G05_Configuracion_SVN/svn_log_completo.txt">Log Completo</a>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div>
+            <div class="guide-top"><span class="guide-tag mono">G06 · MAGERIT</span><span class="badge badge-ok">CUMPLE</span></div>
+            <h3>Riesgos MAGERIT v3 y Controles</h3>
+            <p>6 activos, 8 amenazas evaluadas (inherente vs. residual) y 5 controles verificados en Spring Security y H2.</p>
+          </div>
+          <div class="guide-links">
+            <a class="btn btn-ghost btn-sm" href="G06_Riesgos_MAGERIT/G06_Analisis_Riesgos_MAGERIT.md">Matriz MAGERIT</a>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div>
+            <div class="guide-top"><span class="guide-tag mono">G07 · JUNIT</span><span class="badge badge-ok">41 / 41 OK</span></div>
+            <h3>Pruebas Unitarias + JaCoCo 93.45 %</h3>
+            <p>7 suites JUnit 5/Mockito/MockMvc sin fallos, cobertura de negocio 93.45 % y cierre por regresión de DEF-01.</p>
+          </div>
+          <div class="guide-links">
+            <a class="btn btn-primary btn-sm" href="G07_Pruebas_Unitarias/jacoco/index.html">Reporte JaCoCo HTML</a>
+            <a class="btn btn-ghost btn-sm" href="G07_Pruebas_Unitarias/G07_Evidencia_Pruebas_Unitarias.md">Resumen G07</a>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div>
+            <div class="guide-top"><span class="guide-tag mono">G08 · RENDIMIENTO</span><span class="badge badge-ok">35.5 ms p95</span></div>
+            <h3>JMeter .jmx y Benchmark Real</h3>
+            <p>35,693 solicitudes con 0.0 % error (carga 10 VU, estrés 25 VU, pico 40 VU, estabilidad); mejora de −77.5 % en p95.</p>
+          </div>
+          <div class="guide-links">
+            <a class="btn btn-ghost btn-sm" href="G08_Rendimiento/SIGIT_Lab_Plan_G08.jmx">Plan JMeter .jmx</a>
+            <a class="btn btn-ghost btn-sm" href="G08_Rendimiento/G08_Evidencia_Rendimiento.md">Reporte G08</a>
+          </div>
+        </article>
+
+        <article class="guide-card">
+          <div>
+            <div class="guide-top"><span class="guide-tag mono">G09 · SELENIUM</span><span class="badge badge-ok">10 / 10 OK</span></div>
+            <h3>E2E WebDriver + Regresión SC-04</h3>
+            <p>10 escenarios automatizados en Chrome 158 headless (26.11 s), reporte HTML autocontenido y 6 capturas PNG reales.</p>
+          </div>
+          <div class="guide-links">
+            <a class="btn btn-primary btn-sm" href="G09_Selenium/reporte_selenium_g09.html">Reporte Selenium HTML</a>
+            <a class="btn btn-ghost btn-sm" href="G09_Selenium/G09_Evidencia_y_Dictamen_Selenium.md">Dictamen G09</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- GALERIA REAL -->
+    <section id="galeria" class="block">
+      <div class="section-head">
+        <div>
+          <h2>Galería de Evidencias Visuales Reales (Click para Ampliar)</h2>
+          <p>Capturas obtenidas en vivo por Selenium WebDriver contra sigit-lab-1.0.0.jar, gráfico G08 y diagramas UML.</p>
+        </div>
+      </div>
+
+      <div class="panel" data-tab-group>
+        <div class="tabs" role="tablist" aria-label="Categorias de galeria">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="gal-ui">Capturas UI Reales (6)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="gal-uml">Arquitectura, UML y G08 (7)</button>
+        </div>
+
+        <div id="gal-ui" class="tab-panel" role="tabpanel">
+          <div class="gallery-grid">
+            <button type="button" class="shot-card" data-src="G09_Selenium/capturas/06_dashboard_salud_mensual.png" data-cap="TC-10 (SC-04): Dashboard Mensual de Salud Operativa 0–100 y Alertas ANO-01..04">
+              <img src="G09_Selenium/capturas/06_dashboard_salud_mensual.png" alt="Dashboard Salud Mensual SC-04" loading="lazy">
+              <div class="shot-meta"><strong>Dashboard Salud Mensual (SC-04)</strong><span>Selenium TC-10 · 82/100 y alertas ANO-01</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G09_Selenium/capturas/04_ciclo_cerrado_rn03.png" data-cap="TC-08: Incidencia cerrada con 5 eventos auditados (Tomar y atender + RN-03 + RN-04)">
+              <img src="G09_Selenium/capturas/04_ciclo_cerrado_rn03.png" alt="Ciclo cerrado RN-03" loading="lazy">
+              <div class="shot-meta"><strong>Ciclo Completo Cerrado (RN-03)</strong><span>Selenium TC-08 · 5 transiciones auditadas</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G09_Selenium/capturas/01_dashboard_solicitante.png" data-cap="TC-02: Panel Operativo del rol SOLICITANTE con KPIs y visibilidad RN-06">
+              <img src="G09_Selenium/capturas/01_dashboard_solicitante.png" alt="Panel Operativo Solicitante" loading="lazy">
+              <div class="shot-meta"><strong>Panel Operativo Solicitante</strong><span>Selenium TC-02 · Visibilidad RN-06</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G09_Selenium/capturas/03_registro_incidencia_prioridad_alta.png" data-cap="TC-06: Registro RED + MEDIO calculando Prioridad ALTA determinista (RN-05)">
+              <img src="G09_Selenium/capturas/03_registro_incidencia_prioridad_alta.png" alt="Prioridad ALTA RED+MEDIO" loading="lazy">
+              <div class="shot-meta"><strong>Prioridad Determinista (RN-05)</strong><span>Selenium TC-06 · RED + MEDIO → ALTA</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G09_Selenium/capturas/05_reporte_recurrencia.png" data-cap="TC-09: Reporte consolidado de recurrencia por equipo (RF-10)">
+              <img src="G09_Selenium/capturas/05_reporte_recurrencia.png" alt="Reporte de Recurrencia" loading="lazy">
+              <div class="shot-meta"><strong>Reporte de Recurrencia (RF-10)</strong><span>Selenium TC-09 · Imprimible offline</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G09_Selenium/capturas/02_rbac_403_solicitante.png" data-cap="TC-04: Control RBAC HTTP 403 bloqueando acceso de SOLICITANTE a rutas de TECNICO">
+              <img src="G09_Selenium/capturas/02_rbac_403_solicitante.png" alt="Control RBAC 403" loading="lazy">
+              <div class="shot-meta"><strong>Control RBAC HTTP 403 (CTRL-01)</strong><span>Selenium TC-04 · Spring Security 6</span></div>
+            </button>
+          </div>
+        </div>
+
+        <div id="gal-uml" class="tab-panel" role="tabpanel" hidden>
+          <div class="gallery-grid">
+            <button type="button" class="shot-card" data-src="G08_Rendimiento/grafico_g08_rendimiento.png" data-cap="G08: Latencia real (p50/p95/p99) y Throughput en 35,693 solicitudes con 0.0 % errores">
+              <img src="G08_Rendimiento/grafico_g08_rendimiento.png" alt="Grafico G08 rendimiento" loading="lazy">
+              <div class="shot-meta"><strong>Benchmark Rendimiento (G08)</strong><span>35.5 ms p95 · 1,422 req/s · 0 % err</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G03_Analisis_Diseno/arquitectura_capas.png" data-cap="G03: Arquitectura monolítica en capas de SIGIT-Lab v1.0.0">
+              <img src="G03_Analisis_Diseno/arquitectura_capas.png" alt="Arquitectura en capas" loading="lazy">
+              <div class="shot-meta"><strong>Arquitectura en Capas (G03)</strong><span>MVC + Servicios + JPA + H2 Archivo</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G03_Analisis_Diseno/diagrama_estados_incidencia.png" data-cap="G03: Máquina de estados estricta de incidencia (RN-03 / RN-04)">
+              <img src="G03_Analisis_Diseno/diagrama_estados_incidencia.png" alt="Diagrama de estados" loading="lazy">
+              <div class="shot-meta"><strong>Máquina de Estados (RN-03)</strong><span>Sin saltos ilegales + solución obligatoria</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G03_Analisis_Diseno/diagrama_clases_sigitlab.png" data-cap="G03: Diagrama de Clases de dominio y servicios">
+              <img src="G03_Analisis_Diseno/diagrama_clases_sigitlab.png" alt="Diagrama de clases" loading="lazy">
+              <div class="shot-meta"><strong>Diagrama de Clases (G03)</strong><span>Entidades JPA y Servicios</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G03_Analisis_Diseno/modelo_datos_sigitlab.png" data-cap="G03: Modelo relacional persistido en H2 modo archivo">
+              <img src="G03_Analisis_Diseno/modelo_datos_sigitlab.png" alt="Modelo relacional" loading="lazy">
+              <div class="shot-meta"><strong>Modelo Relacional H2 (G03)</strong><span>5 tablas + integridad referencial</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G03_Analisis_Diseno/casos_de_uso_sigitlab.png" data-cap="G03: Diagrama de Casos de Uso (SOLICITANTE y TECNICO)">
+              <img src="G03_Analisis_Diseno/casos_de_uso_sigitlab.png" alt="Casos de uso" loading="lazy">
+              <div class="shot-meta"><strong>Casos de Uso (G03)</strong><span>Flujos por rol RBAC</span></div>
+            </button>
+            <button type="button" class="shot-card" data-src="G01_Requerimientos/organigrama_sigitlab.png" data-cap="G01: Organigrama y roles transversales del equipo SIGIT-Lab">
+              <img src="G01_Requerimientos/organigrama_sigitlab.png" alt="Organigrama del equipo" loading="lazy">
+              <div class="shot-meta"><strong>Organigrama del Equipo (G01)</strong><span>4 roles transversales UNSA</span></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EQUIPO Y EJECUCION -->
+    <section id="equipo" class="block">
+      <div class="section-head">
+        <div>
+          <h2>Equipo de Proyecto y Ejecución Reproducible</h2>
+          <p>Calidad de Software — UNSA (Docente: Ing. José Rafael Delgado Bastida).</p>
+        </div>
+      </div>
+
+      <div class="team-grid" style="margin-bottom:1.25rem">
+        <article class="team-card">
+          <h3>Condori Leon Joel Isaias</h3>
+          <div class="team-role">Líder de Proyecto y Requisitos</div>
+          <p>Planificación, G01 (ERS/RTM), G02 (CCB y cambios), G04 (NESMA/COSMIC/COCOMO).</p>
+        </article>
+        <article class="team-card">
+          <h3>Ccorimanya Zamata José Luis</h3>
+          <div class="team-role">Arquitectura y Desarrollo</div>
+          <p>G03 (SDD/UML), modelo JPA/H2, servicios de dominio, vistas Thymeleaf y SC-04.</p>
+        </article>
+        <article class="team-card">
+          <h3>Perez Huamani Jeremy Joshua</h3>
+          <div class="team-role">Configuración y Seguridad (Grp A)</div>
+          <p>G05 (SVN r1–r11, conflicto, tags/v1.0.0), G06 (MAGERIT v3) y Spring Security.</p>
+        </article>
+        <article class="team-card">
+          <h3>Vera Zapacayo Jhoer Luis</h3>
+          <div class="team-role">Calidad y Pruebas (QA)</div>
+          <p>G07 (41 JUnit + 93.45 % JaCoCo), G08 (Rendimiento), G09 (10 Selenium) y Dictamen.</p>
+        </article>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap">
+          <strong>Ejecutar la aplicación real Spring Boot + H2 en local (JDK 17) o Docker</strong>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-target="cmd-run">Copiar comandos</button>
+        </div>
+        <pre id="cmd-run" class="codebox"># Opción 1: Compilar y ejecutar localmente con Maven + JDK 17
+cd trunk
+mvn test package
+java -jar target/sigit-lab-1.0.0.jar
+# Abrir http://localhost:8080/login (tecnico1 / Tecnico123! · solicitante1 / Solicitante123!)
+
+# Opción 2: Despliegue en contenedor Docker (Render / Railway / Local)
+docker build -t sigit-lab:1.0.0 .
+docker run -p 8080:8080 sigit-lab:1.0.0</pre>
+      </div>
+    </section>
+  </div>
+</main>
+
+<dialog id="gallery-lightbox" class="lightbox" aria-label="Vista ampliada de evidencia">
+  <div class="lightbox-bar">
+    <span id="lightbox-cap"></span>
+    <button type="button" id="lightbox-close" class="btn btn-secondary btn-sm">Cerrar (Esc)</button>
+  </div>
+  <img id="lightbox-img" src="" alt="">
+</dialog>
+
+<footer class="site-footer">
+  <div class="container" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.75rem">
+    <div><strong>SIGIT-Lab v1.0.0</strong> · Universidad Nacional de San Agustín de Arequipa (UNSA) · Calidad de Software 2026</div>
+    <div>
+      <a href="Manual_Usuario.md" style="color:#fda4af">Manual Usuario</a> ·
+      <a href="Manual_Tecnico.md" style="color:#fda4af">Manual Técnico</a> ·
+      <a href="Registro_Defectos.md" style="color:#fda4af">Defectos (6/6)</a> ·
+      <a href="Dictamen_Liberacion_y_Limitaciones.md" style="color:#fda4af">Dictamen y Licencias</a>
+    </div>
+  </div>
+</footer>
+
+<script src="pages-app.js"></script>
+</body>
+</html>

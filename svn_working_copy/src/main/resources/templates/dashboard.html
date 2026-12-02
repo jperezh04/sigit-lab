@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Panel de Control | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="page-header">
+        <div class="page-header-copy">
+            <h1 id="main-content" tabindex="-1">Panel Operativo de Laboratorios</h1>
+            <p class="page-subtitle" th:text="${esTecnico
+                ? 'Supervision integral de incidencias, estado operativo de equipos y flujo tecnico (RN-03).'
+                : 'Seguimiento en tiempo real de tus incidencias registradas y disponibilidad de laboratorios.'}"></p>
+        </div>
+        <div class="page-actions">
+            <a th:href="@{/incidencias/nueva}" id="btn-dashboard-nueva" class="btn btn-primary">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Registrar incidencia</span>
+            </a>
+            <a th:if="${esTecnico}" th:href="@{/reportes/recurrencia}" class="btn btn-secondary">Ver recurrencia</a>
+        </div>
+    </div>
+
+    <section class="kpi-strip" aria-label="Indicadores generales">
+        <article class="kpi-tile">
+            <div class="kpi-label">
+                <span>Incidencias visibles</span>
+                <span class="mono" th:text="${esTecnico ? 'GLOBAL' : 'PROPIAS'}"></span>
+            </div>
+            <div class="kpi-value kpi-value-accent" th:text="${totalIncidencias}">0</div>
+            <div class="kpi-foot" th:text="${incidenciasAltaActivas + ' activas con prioridad ALTA'}">0 activas</div>
+        </article>
+
+        <article class="kpi-tile">
+            <div class="kpi-label">
+                <span>Abiertas / En atencion</span>
+                <span class="dot dot-EN_ATENCION" aria-hidden="true"></span>
+            </div>
+            <div class="kpi-value kpi-value-warn" th:text="${incidenciasAbiertas}">0</div>
+            <div class="kpi-foot" th:text="${incidenciasRegistradas + ' reg. · ' + incidenciasAsignadas + ' asig. · ' + incidenciasEnAtencion + ' atend.'}"></div>
+        </article>
+
+        <article class="kpi-tile">
+            <div class="kpi-label">
+                <span>Resueltas (pend. cierre)</span>
+                <span class="dot dot-RESUELTA" aria-hidden="true"></span>
+            </div>
+            <div class="kpi-value" th:text="${incidenciasResueltas}">0</div>
+            <div class="kpi-foot">Esperando verificacion final (RF-08)</div>
+        </article>
+
+        <article class="kpi-tile">
+            <div class="kpi-label">
+                <span>Cerradas</span>
+                <span class="dot dot-CERRADA" aria-hidden="true"></span>
+            </div>
+            <div class="kpi-value kpi-value-success" th:text="${incidenciasCerradas}">0</div>
+            <div class="kpi-foot">Solucion documentada (RN-04)</div>
+        </article>
+
+        <article class="kpi-tile">
+            <div class="kpi-label">
+                <span>Equipos inventariados</span>
+                <span class="dot dot-OPERATIVO" aria-hidden="true"></span>
+            </div>
+            <div class="kpi-value" th:text="${totalEquipos}">0</div>
+            <div class="kpi-foot" th:text="${equiposOperativos + ' operativos · ' + equiposConIncidencia + ' con falla'}"></div>
+        </article>
+    </section>
+
+    <section class="panel" th:if="${totalIncidencias > 0}" aria-label="Distribucion de incidencias por estado">
+        <div class="panel-header">
+            <h2>Distribucion del ciclo de vida (RN-03)</h2>
+            <span class="panel-meta tabular" th:text="${totalIncidencias + ' tickets totales'}"></span>
+        </div>
+        <div class="status-bar-track" role="img"
+             th:attr="aria-label=${'Distribucion: ' + incidenciasRegistradas + ' registradas, ' + incidenciasAsignadas + ' asignadas, ' + incidenciasEnAtencion + ' en atencion, ' + incidenciasResueltas + ' resueltas, ' + incidenciasCerradas + ' cerradas'}">
+            <div th:if="${incidenciasRegistradas > 0}" class="status-seg status-seg-registrada"
+                 th:style="'flex-grow:' + ${incidenciasRegistradas}"></div>
+            <div th:if="${incidenciasAsignadas > 0}" class="status-seg status-seg-asignada"
+                 th:style="'flex-grow:' + ${incidenciasAsignadas}"></div>
+            <div th:if="${incidenciasEnAtencion > 0}" class="status-seg status-seg-atencion"
+                 th:style="'flex-grow:' + ${incidenciasEnAtencion}"></div>
+            <div th:if="${incidenciasResueltas > 0}" class="status-seg status-seg-resuelta"
+                 th:style="'flex-grow:' + ${incidenciasResueltas}"></div>
+            <div th:if="${incidenciasCerradas > 0}" class="status-seg status-seg-cerrada"
+                 th:style="'flex-grow:' + ${incidenciasCerradas}"></div>
+        </div>
+        <div class="status-legend">
+            <span class="legend-item"><span class="dot dot-REGISTRADA" aria-hidden="true"></span>Registrada: <strong class="tabular" th:text="${incidenciasRegistradas}">0</strong></span>
+            <span class="legend-item"><span class="dot dot-ASIGNADA" aria-hidden="true"></span>Asignada: <strong class="tabular" th:text="${incidenciasAsignadas}">0</strong></span>
+            <span class="legend-item"><span class="dot dot-EN_ATENCION" aria-hidden="true"></span>En atencion: <strong class="tabular" th:text="${incidenciasEnAtencion}">0</strong></span>
+            <span class="legend-item"><span class="dot dot-RESUELTA" aria-hidden="true"></span>Resuelta: <strong class="tabular" th:text="${incidenciasResueltas}">0</strong></span>
+            <span class="legend-item"><span class="dot dot-CERRADA" aria-hidden="true"></span>Cerrada: <strong class="tabular" th:text="${incidenciasCerradas}">0</strong></span>
+        </div>
+    </section>
+
+    <div class="dashboard-split">
+        <section class="panel">
+            <div class="panel-header">
+                <h2>Incidencias recientes</h2>
+                <a th:href="@{/incidencias}" class="btn btn-ghost btn-sm">Ver bandeja completa</a>
+            </div>
+
+            <div tabindex="0" role="region" aria-labelledby="cap-recientes" class="table-wrapper table-stack">
+                <table>
+                    <caption id="cap-recientes" class="visually-hidden">Ultimas incidencias registradas</caption>
+                    <thead>
+                    <tr>
+                        <th scope="col">Codigo</th>
+                        <th scope="col">Equipo</th>
+                        <th scope="col">Categoria</th>
+                        <th scope="col">Prioridad</th>
+                        <th scope="col">Estado</th>
+                        <th scope="col">Accion</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(recientes)}">
+                        <td colspan="6" class="empty-state">
+                            <strong>No hay incidencias registradas</strong>
+                            Cuando reportes una falla en un laboratorio aparecera aqui con su prioridad calculada.
+                        </td>
+                    </tr>
+                    <tr th:each="inc : ${recientes}">
+                        <th scope="row" class="mono" th:text="${inc.codigo}"></th>
+                        <td data-label="Equipo">
+                            <span class="mono" th:text="${inc.equipo.codigo}"></span>
+                            <span class="hint" th:text="${' (' + inc.equipo.laboratorio.codigo + ')'}"></span>
+                        </td>
+                        <td data-label="Categoria" th:text="${inc.categoria}"></td>
+                        <td data-label="Prioridad">
+                            <span class="badge" th:classappend="'badge-' + ${inc.prioridad}" th:text="${inc.prioridad}"></span>
+                        </td>
+                        <td data-label="Estado">
+                            <span class="badge" th:classappend="'badge-' + ${inc.estado}" th:text="${inc.estado}"></span>
+                        </td>
+                        <td data-label="Accion">
+                            <a th:href="@{'/incidencias/' + ${inc.id}}" class="btn btn-secondary btn-sm"
+                               th:aria-label="${'Ver detalle de ' + inc.codigo}">Ver detalle</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="titulo-mapa-labs">
+            <div class="panel-header">
+                <h2 id="titulo-mapa-labs">Estado por laboratorio</h2>
+                <a th:href="@{/equipos}" class="btn btn-ghost btn-sm">Catalogo</a>
+            </div>
+            <p class="hint" style="margin: 0 0 0.85rem;">Seleccione un equipo para registrar una incidencia precompletada.</p>
+
+            <div class="lab-zones">
+                <div class="lab-zone" th:each="lab : ${laboratorios}">
+                    <div class="lab-zone-head">
+                        <span class="lab-zone-title" th:text="${lab.codigo + ' · ' + lab.nombre}"></span>
+                        <span class="lab-zone-loc" th:text="${lab.ubicacion}"></span>
+                    </div>
+                    <div class="asset-grid">
+                        <a class="asset-node"
+                           th:each="equipoItem : ${equipos}"
+                           th:if="${equipoItem.laboratorio.id == lab.id}"
+                           th:href="@{/incidencias/nueva(equipoId=${equipoItem.id})}"
+                           th:aria-label="${'Reportar incidencia en ' + equipoItem.codigo + ' - ' + equipoItem.nombre + ', estado ' + equipoItem.estadoOperativo}">
+                            <span class="asset-node-top">
+                                <span class="asset-code" th:text="${equipoItem.codigo}"></span>
+                                <span class="dot" th:classappend="'dot-' + ${equipoItem.estadoOperativo}" aria-hidden="true"></span>
+                            </span>
+                            <span class="asset-name" th:text="${equipoItem.nombre}"></span>
+                            <span class="asset-state-text" th:text="${equipoItem.estadoOperativo}"></span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Error del Sistema | SIGIT-Lab</title>
+    <th:block th:replace="~{fragments :: head-assets}"></th:block>
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<main class="container container-narrow">
+    <section class="panel" style="margin-block-start: 1.5rem;">
+        <div class="panel-header">
+            <h1 id="main-content" tabindex="-1">No se pudo completar la solicitud</h1>
+            <span class="badge badge-ALTA mono" th:text="${status != null ? 'HTTP ' + status : 'ERROR'}">ERROR</span>
+        </div>
+        <p class="page-subtitle" style="margin-block-end: 1.25rem;"
+           th:text="${message != null and !#strings.isEmpty(message) ? message : 'Ocurrio un error inesperado al procesar la peticion.'}"></p>
+        <div class="page-actions">
+            <a th:href="@{/}" class="btn btn-primary">Volver al panel principal</a>
+            <a th:href="@{/incidencias}" class="btn btn-secondary">Ir a incidencias</a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments :: footer}"></div>
+</body>
+</html>
