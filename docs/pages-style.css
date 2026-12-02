@@ -218,6 +218,47 @@ select, input[type="month"] {
 /* Priority Calc */
 .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; align-items: start; }
 @media (max-width: 780px) { .calc-grid { grid-template-columns: 1fr; } }
+
+/* Live App Sandbox (Reportar PC + Bandeja + Ciclo RN-03) */
+.role-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;
+  background: #121826; color: #fff; padding: 0.7rem 1rem; border-radius: 9px; margin-bottom: 1rem;
+}
+.role-switch { display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+.role-pill {
+  background: rgba(255,255,255,0.1); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.18);
+  padding: 0.35rem 0.75rem; border-radius: 7px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+}
+.role-pill[aria-pressed="true"] { background: var(--brand); color: #fff; border-color: #fda4af; }
+.app-split { display: grid; grid-template-columns: 1fr 1.35fr; gap: 1.15rem; align-items: start; }
+@media (max-width: 900px) { .app-split { grid-template-columns: 1fr; } }
+.form-card { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; }
+.form-card h3 { margin: 0 0 0.75rem; font-size: 0.98rem; }
+.field { margin-bottom: 0.75rem; }
+.field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 0.25rem; color: var(--ink-primary); }
+.field select, .field textarea, .field input[type="text"] {
+  width: 100%; font-family: inherit; font-size: 0.86rem; padding: 0.48rem 0.68rem;
+  border: 1px solid var(--border-strong); border-radius: 7px; background: #fff; color: var(--ink-primary);
+}
+.field textarea { min-height: 76px; resize: vertical; }
+.form-feedback { font-size: 0.82rem; margin-top: 0.5rem; padding: 0.5rem 0.7rem; border-radius: 7px; }
+.form-feedback.err { background: var(--crit-bg); color: var(--crit); border: 1px solid #fecaca; }
+.form-feedback.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+.ticket-list { display: grid; gap: 0.75rem; }
+.ticket-card {
+  background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 0.85rem 0.95rem;
+  box-shadow: var(--shadow-sm);
+}
+.ticket-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
+.ticket-meta { font-size: 0.78rem; color: var(--ink-muted); margin-bottom: 0.45rem; }
+.ticket-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; margin-top: 0.55rem; }
+.sol-row { display: flex; gap: 0.45rem; width: 100%; margin-top: 0.45rem; }
+.sol-row input { flex: 1; font-size: 0.82rem; padding: 0.38rem 0.6rem; border: 1px solid var(--border-strong); border-radius: 6px; }
+.hist-list { list-style: none; padding: 0.45rem 0 0; margin: 0.45rem 0 0; border-top: 1px dashed var(--border); font-size: 0.76rem; color: var(--ink-secondary); display: grid; gap: 0.22rem; }
+.rbac-box {
+  background: #fef2f2; border: 1px solid #fecaca; color: #991b1b;
+  border-radius: 8px; padding: 0.75rem 0.95rem; font-size: 0.85rem; margin-bottom: 0.85rem;
+}
 .calc-result { border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem; background: var(--bg-subtle); }
 .matrix-tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.75rem; }
 .matrix-tbl th, .matrix-tbl td { border: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align: center; }

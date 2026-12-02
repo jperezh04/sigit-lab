@@ -14,72 +14,109 @@
     });
   });
 
-  // --- Simulador determinista SC-04 (Espejo exacto de SaludService v1.0 y AnomaliaService) ---
-  const BASE_MONTHS = {
-    "2026-07": {
-      label: "Jul 2026",
-      pcs: {
-        "PC-LA-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LA-02": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "SW-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-      },
-    },
-    "2026-08": {
-      label: "Ago 2026",
-      pcs: {
-        "PC-LA-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LA-02": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "SW-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-      },
-    },
-    "2026-09": {
-      label: "Sep 2026",
-      pcs: {
-        "PC-LA-01": { alta: 0, media: 0, baja: 1, abiertas: 0, recaidas: 0 },
-        "PC-LA-02": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "SW-LB-01": { alta: 0, media: 1, baja: 0, abiertas: 0, recaidas: 0 },
-      },
-    },
-    "2026-10": {
-      label: "Oct 2026",
-      pcs: {
-        "PC-LA-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LA-02": { alta: 0, media: 1, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LB-01": { alta: 0, media: 0, baja: 1, abiertas: 0, recaidas: 0 },
-        "SW-LB-01": { alta: 1, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-      },
-    },
-    "2026-11": {
-      label: "Nov 2026",
-      pcs: {
-        "PC-LA-01": { alta: 0, media: 1, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LA-02": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "SW-LB-01": { alta: 1, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-      },
-    },
-    "2026-12": {
-      label: "Dic 2026",
-      pcs: {
-        "PC-LA-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "PC-LA-02": { alta: 0, media: 1, baja: 0, abiertas: 1, recaidas: 0 },
-        "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
-        "SW-LB-01": { alta: 2, media: 0, baja: 0, abiertas: 1, recaidas: 0 },
-      },
-    },
-  };
-
+  // --- Estado vivo compartido del Sandbox SIGIT-Lab (Espejo de DataInitializer + servicios Java v1.0) ---
   const LABS = [
     { code: "LAB-A", name: "Laboratorio de Desarrollo", loc: "Pabellon Sistemas - Piso 2", pcs: ["PC-LA-01", "PC-LA-02"] },
     { code: "LAB-B", name: "Laboratorio de Redes", loc: "Pabellon Sistemas - Piso 3", pcs: ["PC-LB-01", "SW-LB-01"] },
   ];
 
-  let simState = JSON.parse(JSON.stringify(BASE_MONTHS));
-  const monthKeys = Object.keys(BASE_MONTHS);
+  const HIST_MONTHS = {
+    "2026-07": { label: "Jul 2026", pcs: { "PC-LA-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "PC-LA-02": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "SW-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 } } },
+    "2026-08": { label: "Ago 2026", pcs: { "PC-LA-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "PC-LA-02": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "SW-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 } } },
+    "2026-09": { label: "Sep 2026", pcs: { "PC-LA-01": { alta: 0, media: 0, baja: 1, abiertas: 0, recaidas: 0 }, "PC-LA-02": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "SW-LB-01": { alta: 0, media: 1, baja: 0, abiertas: 0, recaidas: 0 } } },
+    "2026-10": { label: "Oct 2026", pcs: { "PC-LA-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "PC-LA-02": { alta: 0, media: 1, baja: 0, abiertas: 0, recaidas: 0 }, "PC-LB-01": { alta: 0, media: 0, baja: 1, abiertas: 0, recaidas: 0 }, "SW-LB-01": { alta: 1, media: 0, baja: 0, abiertas: 0, recaidas: 0 } } },
+    "2026-11": { label: "Nov 2026", pcs: { "PC-LA-01": { alta: 0, media: 1, baja: 0, abiertas: 0, recaidas: 0 }, "PC-LA-02": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 }, "SW-LB-01": { alta: 1, media: 0, baja: 0, abiertas: 0, recaidas: 0 } } },
+  };
+
+  function seedTickets() {
+    return [
+      {
+        id: 1, codigo: "INC-2026-0001", equipo: "PC-LA-02", lab: "LAB-A",
+        categoria: "SOFTWARE", impacto: "MEDIO", prioridad: "MEDIA", estado: "EN_ATENCION",
+        solicitante: "solicitante1", tecnico: "tecnico1",
+        descripcion: "IDE NetBeans no detecta JDK 17 al compilar proyectos Maven en la estacion.",
+        solucion: "", recaida: false,
+        historial: [
+          "01/12 08:15 · solicitante1 · REGISTRADA (Prioridad MEDIA v1.0)",
+          "01/12 08:22 · tecnico1 · REGISTRADA → ASIGNADA",
+          "01/12 08:25 · tecnico1 · ASIGNADA → EN_ATENCION",
+        ],
+      },
+      {
+        id: 2, codigo: "INC-2026-0002", equipo: "SW-LB-01", lab: "LAB-B",
+        categoria: "RED", impacto: "MEDIO", prioridad: "ALTA", estado: "REGISTRADA",
+        solicitante: "solicitante1", tecnico: null,
+        descripcion: "Intermitencia en puertos 9-16 del switch de laboratorio durante practica de redes.",
+        solucion: "", recaida: false,
+        historial: [
+          "01/12 09:10 · solicitante1 · REGISTRADA (Elevacion RN-05: RED+MEDIO → ALTA)",
+        ],
+      },
+      {
+        id: 3, codigo: "INC-2026-0003", equipo: "SW-LB-01", lab: "LAB-B",
+        categoria: "RED", impacto: "ALTO", prioridad: "ALTA", estado: "CERRADA",
+        solicitante: "solicitante2", tecnico: "tecnico1",
+        descripcion: "Caida total del enlace troncal hacia el rack principal del piso 3.",
+        solucion: "Se reemplazo patch cord Cat6 danado y se verifico enlace 1 Gbps.",
+        recaida: false,
+        historial: [
+          "01/12 07:30 · solicitante2 · REGISTRADA (Prioridad ALTA v1.0)",
+          "01/12 07:34 · tecnico1 · REGISTRADA → ASIGNADA",
+          "01/12 07:35 · tecnico1 · ASIGNADA → EN_ATENCION",
+          "01/12 08:02 · tecnico1 · EN_ATENCION → RESUELTA (Solucion RN-04 registrada)",
+          "01/12 08:05 · tecnico1 · RESUELTA → CERRADA (Equipo verificado)",
+        ],
+      },
+    ];
+  }
+
+  let currentRole = "SOLICITANTE"; // SOLICITANTE | TECNICO
+  let tickets = seedTickets();
+  let nextSeq = 4;
   let selectedMonth = "2026-12";
+  const monthKeys = ["2026-07", "2026-08", "2026-09", "2026-10", "2026-11", "2026-12"];
+
+  function labOfPc(pc) {
+    return pc.startsWith("PC-LA") ? "LAB-A" : "LAB-B";
+  }
+
+  function calcPriority(cat, imp) {
+    if (imp === "ALTO") return { prio: "ALTA", sla: "4 horas", rule: "Impacto ALTO → prioridad ALTA (v1.0)." };
+    if (imp === "MEDIO" && cat === "RED") return { prio: "ALTA", sla: "4 horas", rule: "RN-05 (SC-01): RED + MEDIO eleva automaticamente a prioridad ALTA." };
+    if (imp === "MEDIO") return { prio: "MEDIA", sla: "24 horas", rule: "Impacto MEDIO en HARDWARE/SOFTWARE/PERIFERICO → prioridad MEDIA." };
+    return { prio: "BAJA", sla: "72 horas", rule: "Impacto BAJO → prioridad BAJA (v1.0)." };
+  }
+
+  function nowShort() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, "0");
+    const mm = String(d.getMinutes()).padStart(2, "0");
+    return `01/12 ${hh}:${mm}`;
+  }
+
+  function buildDecMetricsFromTickets() {
+    const m = {
+      "PC-LA-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
+      "PC-LA-02": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
+      "PC-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
+      "SW-LB-01": { alta: 0, media: 0, baja: 0, abiertas: 0, recaidas: 0 },
+    };
+    tickets.forEach((t) => {
+      const slot = m[t.equipo];
+      if (!slot) return;
+      if (t.prioridad === "ALTA") slot.alta++;
+      else if (t.prioridad === "MEDIA") slot.media++;
+      else slot.baja++;
+      if (t.estado !== "CERRADA") slot.abiertas++;
+      if (t.recaida) slot.recaidas++;
+    });
+    return m;
+  }
+
+  function getMonthPcs(key) {
+    if (key === "2026-12") return buildDecMetricsFromTickets();
+    return HIST_MONTHS[key].pcs;
+  }
 
   function calcScore(m) {
     const raw = 100 - 20 * m.alta - 10 * m.media - 5 * m.baja - 10 * m.abiertas - 15 * m.recaidas;
@@ -97,15 +134,105 @@
   }
 
   function getMonthGlobal(key) {
-    const scores = Object.values(simState[key].pcs).map(calcScore);
-    return avg(scores);
+    return avg(Object.values(getMonthPcs(key)).map(calcScore));
   }
 
-  function renderSimulator() {
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  // --- Render Bandeja de Incidencias + Rol ---
+  function renderRoleAndTickets() {
+    document.querySelectorAll("[data-role-btn]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.roleBtn === currentRole));
+    });
+    const roleHint = document.getElementById("role-status-text");
+    if (roleHint) {
+      roleHint.textContent = currentRole === "SOLICITANTE"
+        ? "Conectado como solicitante1 (SOLICITANTE · RN-06: ve solo sus tickets; bloqueado 403 en acciones tecnicas)"
+        : "Conectado como tecnico1 (TECNICO · Acceso total: Tomar y atender, Resolver RN-04, Cerrar y Salud SC-04)";
+    }
+
+    const filterState = document.getElementById("filter-ticket-state")?.value || "TODAS";
+    const visible = tickets.filter((t) => {
+      if (currentRole === "SOLICITANTE" && t.solicitante !== "solicitante1") return false;
+      if (filterState !== "TODAS" && t.estado !== filterState) return false;
+      return true;
+    });
+
+    const countEl = document.getElementById("live-ticket-count");
+    if (countEl) {
+      countEl.textContent = `${visible.length} incidencia(s) visible(s) · ${currentRole === "SOLICITANTE" ? "Propias (RN-06)" : "Todas las estaciones"}`;
+    }
+
+    const rbacBox = document.getElementById("salud-rbac-notice");
+    if (rbacBox) {
+      rbacBox.hidden = currentRole === "TECNICO";
+    }
+
+    const container = document.getElementById("live-tickets-list");
+    if (!container) return;
+
+    if (visible.length === 0) {
+      container.innerHTML = '<div class="panel" style="text-align:center;color:#64748b">No hay incidencias para el filtro seleccionado. Registra una falla en el formulario izquierdo.</div>';
+      return;
+    }
+
+    container.innerHTML = visible.map((t) => {
+      const prioCls = t.prioridad === "ALTA" ? "badge-crit" : (t.prioridad === "MEDIA" ? "badge-warn" : "badge-ok");
+      const stCls = t.estado === "CERRADA" ? "badge-ok" : (t.estado === "REGISTRADA" ? "badge-crit" : "badge-info");
+      let actionsHtml = "";
+
+      if (currentRole === "TECNICO") {
+        if (t.estado === "REGISTRADA") {
+          actionsHtml = `<button type="button" class="btn btn-primary btn-sm" data-act="tomar" data-id="${t.id}">Tomar y atender (SC-04)</button>`;
+        } else if (t.estado === "EN_ATENCION") {
+          actionsHtml = `
+            <div class="sol-row">
+              <input type="text" id="sol-in-${t.id}" placeholder="Solucion aplicada (min. 10 caracteres, RN-04)..." aria-label="Solucion para ${t.codigo}">
+              <button type="button" class="btn btn-primary btn-sm" data-act="resolver" data-id="${t.id}">Resolver</button>
+            </div>`;
+        } else if (t.estado === "RESUELTA") {
+          actionsHtml = `<button type="button" class="btn btn-primary btn-sm" data-act="cerrar" data-id="${t.id}">Confirmar cierre (RN-03)</button>`;
+        } else {
+          actionsHtml = `<span class="badge badge-ok">Ciclo completado · Equipo retornado a OPERATIVO</span>`;
+        }
+      } else {
+        actionsHtml = `<span style="font-size:0.76rem;color:#64748b">Cambia al rol <strong>TECNICO</strong> arriba para atender/resolver este ticket (control RBAC RNF-02).</span>`;
+      }
+
+      return `
+        <article class="ticket-card">
+          <div class="ticket-head">
+            <div>
+              <strong class="mono">${escapeHtml(t.codigo)}</strong>
+              <span class="mono" style="margin-left:0.4rem;font-size:0.82rem;color:#475569">${escapeHtml(t.equipo)} (${escapeHtml(t.lab)})</span>
+            </div>
+            <div style="display:flex;gap:0.35rem;flex-wrap:wrap">
+              <span class="badge ${prioCls}">Prioridad ${t.prioridad}</span>
+              <span class="badge ${stCls}">${t.estado}</span>
+            </div>
+          </div>
+          <div class="ticket-meta">
+            Categoria: <strong>${t.categoria}</strong> · Impacto: <strong>${t.impacto}</strong> · Solicitante: <span class="mono">${t.solicitante}</span>${t.tecnico ? ` · Tecnico: <span class="mono">${t.tecnico}</span>` : ""}
+          </div>
+          <p style="margin:0 0 0.35rem;font-size:0.86rem">${escapeHtml(t.descripcion)}</p>
+          ${t.solucion ? `<div style="font-size:0.82rem;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:6px;padding:0.4rem 0.6rem;color:#14532d"><strong>Solucion (RN-04):</strong> ${escapeHtml(t.solucion)}</div>` : ""}
+          <div class="ticket-actions">${actionsHtml}</div>
+          <details style="margin-top:0.45rem;font-size:0.78rem">
+            <summary style="cursor:pointer;color:#7a1432;font-weight:600">Historial auditable RN-03 (${t.historial.length} evento${t.historial.length === 1 ? "" : "s"})</summary>
+            <ul class="hist-list">${t.historial.map((h) => `<li class="mono">${escapeHtml(h)}</li>`).join("")}</ul>
+          </details>
+        </article>`;
+    }).join("");
+  }
+
+  // --- Render Dashboard Salud SC-04 (Alimentado en vivo por los tickets reales del sandbox) ---
+  function renderSaludDashboard() {
     const idx = monthKeys.indexOf(selectedMonth);
     const prevKey = idx > 0 ? monthKeys[idx - 1] : null;
-    const curPcs = simState[selectedMonth].pcs;
-    const prevPcs = prevKey ? simState[prevKey].pcs : null;
+    const curPcs = getMonthPcs(selectedMonth);
+    const prevPcs = prevKey ? getMonthPcs(prevKey) : null;
 
     const globalNow = getMonthGlobal(selectedMonth);
     const globalPrev = prevKey ? getMonthGlobal(prevKey) : globalNow;
@@ -125,27 +252,25 @@
       const dash = (labAvg * 2.513).toFixed(1);
 
       let labCrit = 0;
-      let labInc = 0;
       const pcHtml = lab.pcs.map((code) => {
         const m = curPcs[code];
         const sc = calcScore(m);
         const c = classify(sc);
         const total = m.alta + m.media + m.baja;
-        labInc += total;
         if (sc >= 85) okCount++;
         if (sc < 60) { critCount++; labCrit++; }
         if (total >= 2) {
           anomalies.push({
             code: "ANO-01", sev: "ALTA",
             title: `Reincidencia rapida en ${code}`,
-            detail: `${total} incidencias registradas en ${lab.code}. Evaluar mantenimiento preventivo.`,
+            detail: `${total} incidencias en el periodo (${lab.code}). Evaluar mantenimiento preventivo.`,
           });
         }
         if (m.recaidas > 0) {
           anomalies.push({
             code: "ANO-04", sev: "CRITICA",
             title: `Recaida post-cierre (<48h) en ${code}`,
-            detail: `${m.recaidas} recaida(s) detectada(s) tras cierre previo en ${lab.code}.`,
+            detail: `Se reporto nueva falla en ${code} tras cierre reciente.`,
           });
         }
         return `
@@ -157,11 +282,6 @@
             <div class="bar-track"><div class="bar-fill" style="width:${sc}%;background:${c.color}"></div></div>
             <div style="font-size:0.74rem;color:#475569">
               ${total} inc. (${m.abiertas} ab.) · A:${m.alta} M:${m.media} B:${m.baja} R:${m.recaidas}
-            </div>
-            <div class="pc-actions">
-              <button type="button" class="btn btn-secondary btn-xs" data-sim-act="alta" data-pc="${code}">+ ALTA</button>
-              <button type="button" class="btn btn-secondary btn-xs" data-sim-act="media" data-pc="${code}">+ MEDIA</button>
-              <button type="button" class="btn btn-secondary btn-xs" data-sim-act="recaida" data-pc="${code}">+ Recaida</button>
             </div>
           </div>`;
       }).join("");
@@ -183,7 +303,7 @@
         anomalies.push({
           code: "ANO-02", sev: "ALTA",
           title: `Correlacion multi-equipo en ${lab.code}`,
-          detail: `Multiples estaciones afectadas en el mismo laboratorio (${labInc} incidencias). Revisar infraestructura comun.`,
+          detail: `Dos o mas estaciones con fallas activas en ${lab.code}. Revisar switch/energia comun.`,
         });
       }
 
@@ -220,6 +340,9 @@
     document.getElementById("sim-alert-count").textContent = String(anomalies.length);
     document.getElementById("sim-labs-container").innerHTML = labHtml;
 
+    const tabBadge = document.getElementById("tab-alert-pill");
+    if (tabBadge) tabBadge.textContent = String(anomalies.length);
+
     const alBox = document.getElementById("sim-anomalies");
     if (anomalies.length === 0) {
       alBox.innerHTML = '<li class="anomaly-item" style="border-left-color:#15803d;background:#dcfce7;color:#14532d"><strong>Sin anomalias activas:</strong> todos los laboratorios operan en rangos nominales.</li>';
@@ -232,8 +355,8 @@
         </li>`).join("");
     }
 
-    const trendEl = document.getElementById("sim-trend");
-    trendEl.innerHTML = monthKeys.map((k) => {
+    const trendLabels = { "2026-07": "Jul", "2026-08": "Ago", "2026-09": "Sep", "2026-10": "Oct", "2026-11": "Nov", "2026-12": "Dic" };
+    document.getElementById("sim-trend").innerHTML = monthKeys.map((k) => {
       const sc = getMonthGlobal(k);
       const c = classify(sc);
       const isCur = k === selectedMonth;
@@ -243,36 +366,144 @@
           <div class="trend-track" style="${isCur ? 'outline:2px solid #7a1432;' : ''}">
             <div class="trend-fill" style="height:${sc}%;background:${c.color}"></div>
           </div>
-          <div class="trend-lbl">${simState[k].label.split(' ')[0]}</div>
+          <div class="trend-lbl">${trendLabels[k]}</div>
         </div>`;
     }).join("");
   }
 
-  const monthSelect = document.getElementById("sim-month-select");
-  if (monthSelect) {
-    monthSelect.addEventListener("change", (e) => {
-      selectedMonth = e.target.value;
-      renderSimulator();
-    });
-    document.getElementById("sim-reset-btn").addEventListener("click", () => {
-      simState = JSON.parse(JSON.stringify(BASE_MONTHS));
-      selectedMonth = "2026-12";
-      monthSelect.value = selectedMonth;
-      renderSimulator();
-    });
-    document.getElementById("sim-labs-container").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-sim-act]");
-      if (!btn) return;
-      const pc = btn.dataset.pc;
-      const act = btn.dataset.simAct;
-      const target = simState[selectedMonth].pcs[pc];
-      if (act === "alta") { target.alta += 1; target.abiertas += 1; }
-      if (act === "media") { target.media += 1; target.abiertas += 1; }
-      if (act === "recaida") { target.recaidas += 1; }
-      renderSimulator();
-    });
-    renderSimulator();
+  function renderAll() {
+    renderRoleAndTickets();
+    renderSaludDashboard();
   }
+
+  // --- Eventos del Formulario Inmediato de Reporte ---
+  const repForm = document.getElementById("live-report-form");
+  const repCat = document.getElementById("rep-cat");
+  const repImp = document.getElementById("rep-imp");
+  const repPrev = document.getElementById("rep-prio-preview");
+
+  function updateReportPreview() {
+    if (!repCat || !repImp || !repPrev) return;
+    const p = calcPriority(repCat.value, repImp.value);
+    const cls = p.prio === "ALTA" ? "badge-crit" : (p.prio === "MEDIA" ? "badge-warn" : "badge-ok");
+    repPrev.innerHTML = `<span class="badge ${cls}">Prioridad calculada: ${p.prio}</span> <span class="mono" style="font-size:0.76rem;color:#475569">SLA: ${p.sla}</span>`;
+  }
+
+  if (repForm) {
+    repCat.addEventListener("change", updateReportPreview);
+    repImp.addEventListener("change", updateReportPreview);
+    updateReportPreview();
+
+    repForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const eq = document.getElementById("rep-equipo").value;
+      const cat = repCat.value;
+      const imp = repImp.value;
+      const desc = document.getElementById("rep-desc").value.trim();
+      const fb = document.getElementById("rep-feedback");
+
+      if (desc.length < 10) {
+        fb.hidden = false;
+        fb.className = "form-feedback err";
+        fb.textContent = "Validacion RF-04: la descripcion debe tener al menos 10 caracteres.";
+        return;
+      }
+
+      const p = calcPriority(cat, imp);
+      const hadClosedBefore = tickets.some((t) => t.equipo === eq && t.estado === "CERRADA");
+      const code = `INC-2026-${String(nextSeq).padStart(4, "0")}`;
+      const author = currentRole === "SOLICITANTE" ? "solicitante1" : "tecnico1";
+
+      tickets.unshift({
+        id: nextSeq++,
+        codigo: code,
+        equipo: eq,
+        lab: labOfPc(eq),
+        categoria: cat,
+        impacto: imp,
+        prioridad: p.prio,
+        estado: "REGISTRADA",
+        solicitante: author,
+        tecnico: null,
+        descripcion: desc,
+        solucion: "",
+        recaida: hadClosedBefore,
+        historial: [
+          `${nowShort()} · ${author} · REGISTRADA (Prioridad ${p.prio} — ${p.rule})`,
+        ],
+      });
+
+      document.getElementById("rep-desc").value = "";
+      selectedMonth = "2026-12";
+      const ms = document.getElementById("sim-month-select");
+      if (ms) ms.value = "2026-12";
+
+      fb.hidden = false;
+      fb.className = "form-feedback ok";
+      fb.textContent = `Ticket ${code} registrado en ${eq} (Prioridad ${p.prio}). La Salud Operativa SC-04 y alertas se actualizaron en vivo.`;
+      renderAll();
+    });
+  }
+
+  // --- Acciones del Técnico sobre tickets (RN-03 / RN-04 / SC-04) ---
+  const listEl = document.getElementById("live-tickets-list");
+  if (listEl) {
+    listEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn || currentRole !== "TECNICO") return;
+      const id = Number(btn.dataset.id);
+      const act = btn.dataset.act;
+      const t = tickets.find((x) => x.id === id);
+      if (!t) return;
+
+      if (act === "tomar" && t.estado === "REGISTRADA") {
+        t.tecnico = "tecnico1";
+        t.estado = "EN_ATENCION";
+        t.historial.push(`${nowShort()} · tecnico1 · REGISTRADA → ASIGNADA (accion atomica SC-04)`);
+        t.historial.push(`${nowShort()} · tecnico1 · ASIGNADA → EN_ATENCION`);
+      } else if (act === "resolver" && t.estado === "EN_ATENCION") {
+        const inp = document.getElementById(`sol-in-${t.id}`);
+        const sol = inp ? inp.value.trim() : "";
+        if (sol.length < 10) {
+          if (inp) { inp.style.borderColor = "#b91c1c"; inp.focus(); inp.placeholder = "RN-04: Minimo 10 caracteres de solucion"; }
+          return;
+        }
+        t.solucion = sol;
+        t.estado = "RESUELTA";
+        t.historial.push(`${nowShort()} · tecnico1 · EN_ATENCION → RESUELTA (Solucion RN-04 registrada)`);
+      } else if (act === "cerrar" && t.estado === "RESUELTA") {
+        t.estado = "CERRADA";
+        t.historial.push(`${nowShort()} · tecnico1 · RESUELTA → CERRADA (Verificacion completada)`);
+      }
+      renderAll();
+    });
+  }
+
+  // --- Cambio de rol, filtro y reinicio ---
+  document.querySelectorAll("[data-role-btn]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      currentRole = btn.dataset.roleBtn;
+      renderAll();
+    });
+  });
+
+  document.getElementById("filter-ticket-state")?.addEventListener("change", renderRoleAndTickets);
+  document.getElementById("sim-month-select")?.addEventListener("change", (e) => {
+    selectedMonth = e.target.value;
+    renderSaludDashboard();
+  });
+  document.getElementById("sandbox-reset-btn")?.addEventListener("click", () => {
+    tickets = seedTickets();
+    nextSeq = 4;
+    selectedMonth = "2026-12";
+    const ms = document.getElementById("sim-month-select");
+    if (ms) ms.value = "2026-12";
+    const fb = document.getElementById("rep-feedback");
+    if (fb) fb.hidden = true;
+    renderAll();
+  });
+
+  renderAll();
 
   // --- Calculadora de Prioridad v1.0 (RF-07 / RN-05) ---
   const catSel = document.getElementById("calc-cat");
@@ -280,24 +511,12 @@
   function updateCalc() {
     const cat = catSel.value;
     const imp = impSel.value;
-    let prio = "BAJA";
-    let sla = "72 horas";
-    let reason = "Regla base v1.0: impacto BAJO asigna prioridad BAJA.";
-    if (imp === "ALTO") {
-      prio = "ALTA"; sla = "4 horas";
-      reason = "Regla v1.0: cualquier incidencia de impacto ALTO requiere atencion inmediata (ALTA).";
-    } else if (imp === "MEDIO" && cat === "RED") {
-      prio = "ALTA"; sla = "4 horas";
-      reason = "Regla RN-05 (SC-01): RED + MEDIO se eleva automaticamente a prioridad ALTA por impacto colectivo en laboratorio.";
-    } else if (imp === "MEDIO") {
-      prio = "MEDIA"; sla = "24 horas";
-      reason = "Regla v1.0: impacto MEDIO en HARDWARE/SOFTWARE/PERIFERICO asigna prioridad MEDIA.";
-    }
-    const badgeCls = prio === "ALTA" ? "badge-crit" : (prio === "MEDIA" ? "badge-warn" : "badge-ok");
+    const res = calcPriority(cat, imp);
+    const badgeCls = res.prio === "ALTA" ? "badge-crit" : (res.prio === "MEDIA" ? "badge-warn" : "badge-ok");
     document.getElementById("calc-out-badge").className = `badge ${badgeCls}`;
-    document.getElementById("calc-out-badge").textContent = `PRIORIDAD ${prio}`;
-    document.getElementById("calc-out-sla").textContent = `SLA objetivo (ANO-03): ${sla}`;
-    document.getElementById("calc-out-reason").textContent = reason;
+    document.getElementById("calc-out-badge").textContent = `PRIORIDAD ${res.prio}`;
+    document.getElementById("calc-out-sla").textContent = `SLA objetivo (ANO-03): ${res.sla}`;
+    document.getElementById("calc-out-reason").textContent = res.rule;
     document.querySelectorAll(".matrix-tbl td[data-cell]").forEach((td) => {
       td.classList.toggle("active-cell", td.dataset.cell === `${cat}-${imp}`);
     });

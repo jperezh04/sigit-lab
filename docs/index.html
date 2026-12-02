@@ -88,27 +88,101 @@
       </article>
     </section>
 
-    <!-- SIMULADOR INTERACTIVO SC-04 + RF-07 -->
+    <!-- SIMULADOR INTERACTIVO COMPLETO (REPORTAR PC + CICLO RN-03 + SALUD SC-04) -->
     <section id="simulador" class="block">
       <div class="section-head">
         <div>
-          <h2>Simulador Interactivo — Innovación SC-04 y Motor de Prioridad v1.0</h2>
-          <p>Explora en vivo la fórmula determinista de Salud Operativa (0–100), anomalías ANO-01..04 y la matriz de prioridad 4×3.</p>
+          <h2>Probar SIGIT-Lab en Vivo — Reporte Inmediato de PC, Atención y Salud SC-04</h2>
+          <p>Reporta una falla en cualquier PC al instante, atiende y cierra el ticket como técnico y observa cómo se recalculan la salud mensual y las anomalías en tiempo real.</p>
         </div>
+        <button type="button" id="sandbox-reset-btn" class="btn btn-secondary btn-sm">Reiniciar datos semilla</button>
       </div>
 
       <div class="notice-banner" role="note">
-        <strong>Transparencia técnica:</strong>
-        <span>GitHub Pages sirve archivos estáticos; este simulador ejecuta en navegador el espejo exacto de las reglas deterministas de <code>SaludService.java</code>, <code>AnomaliaService.java</code> y <code>PrioridadService.java</code>. La aplicación completa Spring Boot + H2 en archivo se ejecuta localmente con JDK 17 o mediante el <code>Dockerfile</code> incluido.</span>
+        <strong>Sandbox interactivo (espejo de reglas Java v1.0):</strong>
+        <span>Este panel reproduce en navegador el flujo real de <code>IncidenciaService</code>, <code>PrioridadService</code>, <code>SaludService</code> y <code>AnomaliaService</code>. Para persistencia en base de datos H2 en archivo y Spring Security real, descarga <code>sigit-lab-1.0.0.jar</code> desde el Release <code>v1.0.0</code>.</span>
+      </div>
+
+      <div class="role-bar" aria-label="Selector de rol RBAC del sandbox">
+        <div class="role-switch">
+          <span style="font-size:0.82rem;color:#94a3b8;font-weight:600">Cambiar rol (RNF-02):</span>
+          <button type="button" class="role-pill" data-role-btn="SOLICITANTE" aria-pressed="true">SOLICITANTE (solicitante1)</button>
+          <button type="button" class="role-pill" data-role-btn="TECNICO" aria-pressed="false">TECNICO (tecnico1)</button>
+        </div>
+        <span id="role-status-text" style="font-size:0.78rem;color:#cbd5e1"></span>
       </div>
 
       <div class="panel" data-tab-group>
-        <div class="tabs" role="tablist" aria-label="Modulos del simulador">
-          <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-salud">Dashboard Salud Mensual (SC-04)</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-prio">Calculadora Prioridad 4×3 (RF-07 / RN-05)</button>
+        <div class="tabs" role="tablist" aria-label="Modulos del sandbox SIGIT-Lab">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" aria-controls="panel-app">1. Reportar PC y Bandeja (RF-03..09)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-salud">2. Salud Mensual y Alertas SC-04 (<span id="tab-alert-pill" class="tabular">2</span>)</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-prio">3. Matriz Prioridad 4×3 (RF-07)</button>
         </div>
 
-        <div id="panel-salud" class="tab-panel" role="tabpanel">
+        <div id="panel-app" class="tab-panel" role="tabpanel">
+          <div class="app-split">
+            <form id="live-report-form" class="form-card" novalidate>
+              <h3>Reportar Falla en PC de Forma Inmediata</h3>
+              <div class="field">
+                <label for="rep-equipo">Equipo afectado (RF-02)</label>
+                <select id="rep-equipo">
+                  <option value="PC-LA-01">PC-LA-01 — Estacion Trabajo 01 (LAB-A)</option>
+                  <option value="PC-LA-02">PC-LA-02 — Estacion Trabajo 02 (LAB-A)</option>
+                  <option value="PC-LB-01">PC-LB-01 — Estacion Redes 01 (LAB-B)</option>
+                  <option value="SW-LB-01">SW-LB-01 — Switch Capa 2 Cisco (LAB-B)</option>
+                </select>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem">
+                <div class="field">
+                  <label for="rep-cat">Categoria</label>
+                  <select id="rep-cat">
+                    <option value="HARDWARE">HARDWARE</option>
+                    <option value="SOFTWARE">SOFTWARE</option>
+                    <option value="RED" selected>RED</option>
+                    <option value="PERIFERICO">PERIFERICO</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="rep-imp">Impacto</label>
+                  <select id="rep-imp">
+                    <option value="ALTO">ALTO</option>
+                    <option value="MEDIO" selected>MEDIO</option>
+                    <option value="BAJO">BAJO</option>
+                  </select>
+                </div>
+              </div>
+              <div id="rep-prio-preview" style="margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap"></div>
+              <div class="field">
+                <label for="rep-desc">Descripcion tecnica de la falla (min. 10 caracteres · RF-04)</label>
+                <textarea id="rep-desc" placeholder="Ej.: Sin conexion de red en la estacion PC-LA-01 al iniciar laboratorio..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%">Registrar incidencia ahora</button>
+              <div id="rep-feedback" class="form-feedback" hidden role="status"></div>
+            </form>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.7rem">
+                <strong id="live-ticket-count" style="font-size:0.9rem"></strong>
+                <div style="display:flex;align-items:center;gap:0.4rem">
+                  <label for="filter-ticket-state" style="font-size:0.8rem;color:#64748b">Estado:</label>
+                  <select id="filter-ticket-state" style="padding:0.3rem 0.55rem;font-size:0.8rem">
+                    <option value="TODAS">Todas</option>
+                    <option value="REGISTRADA">REGISTRADA</option>
+                    <option value="EN_ATENCION">EN_ATENCION</option>
+                    <option value="RESUELTA">RESUELTA</option>
+                    <option value="CERRADA">CERRADA</option>
+                  </select>
+                </div>
+              </div>
+              <div id="live-tickets-list" class="ticket-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-salud" class="tab-panel" role="tabpanel" hidden>
+          <div id="salud-rbac-notice" class="rbac-box" hidden>
+            <strong>Simulacion RBAC (RNF-02 / CTRL-01):</strong> En la app real Spring Security, un <code>SOLICITANTE</code> recibe <strong>HTTP 403 Forbidden</strong> al intentar acceder a <code>/reportes/salud</code>. Cambia arriba a <strong>TECNICO</strong> para operar con permisos completos (aqui se muestra solo en modo vista previa academica).
+          </div>
           <div class="sim-toolbar">
             <div class="sim-controls">
               <label for="sim-month-select" style="font-weight:600;font-size:0.88rem">Mes evaluado:</label>
@@ -118,11 +192,10 @@
                 <option value="2026-09">Septiembre 2026 (2026-09)</option>
                 <option value="2026-10">Octubre 2026 (2026-10)</option>
                 <option value="2026-11">Noviembre 2026 (2026-11)</option>
-                <option value="2026-12" selected>Diciembre 2026 (2026-12)</option>
+                <option value="2026-12" selected>Diciembre 2026 (En vivo con pestaña 1)</option>
               </select>
-              <button type="button" id="sim-reset-btn" class="btn btn-secondary btn-sm">Reiniciar datos semilla</button>
             </div>
-            <span class="mono" style="font-size:0.78rem;color:#64748b">Pulsa + ALTA / + MEDIA / + Recaida en cualquier PC para probar alertas</span>
+            <span class="mono" style="font-size:0.78rem;color:#64748b">Registra o cierra tickets en la pestaña 1 y mira el cambio aqui al instante</span>
           </div>
 
           <div class="sim-kpis">
